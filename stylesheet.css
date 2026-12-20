@@ -1,0 +1,1196 @@
+/* ============================================================================
+ * Fluent Quick Settings — Windows 11 Quick Settings Aesthetic (Dark & Light)
+ * ============================================================================ */
+
+/* --- Panel Indicator (Merged Fluent Tray + Quick Settings Pill) --- */
+.fqs-applet-box,
+.fqs-applet-box:hover,
+.fqs-applet-box:checked,
+.fqs-applet-box:active,
+.fqs-applet-box:focus,
+.xapp-status-applet.fqs-applet-box,
+.xapp-status-applet.fqs-applet-box:hover,
+.xapp-status-applet.fqs-applet-box:checked,
+.xapp-status-applet.fqs-applet-box:active,
+.xapp-status-applet.fqs-applet-box:focus {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    spacing: 0;
+}
+
+.fqs-qs-slot {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot {
+    color: rgba(24, 24, 24, 0.92);
+}
+
+.fqs-panel-box {
+    spacing: 10px;
+    padding: 0 5px 0 3px;
+    margin: 4px 2px 4px 1px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+
+.fqs-panel-box-vertical {
+    spacing: 10px;
+    padding: 3px 0 5px 0;
+    margin: 1px 4px 2px 4px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot:hover .fqs-panel-box,
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot:hover .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-qs-open .fqs-panel-box,
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-qs-open .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-qs-open:hover .fqs-panel-box,
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-qs-open:hover .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-pressed .fqs-panel-box,
+.fqs-applet-box.fqs-panel-dark .fqs-qs-slot.fqs-pressed .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: none;
+}
+
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot:hover .fqs-panel-box,
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot:hover .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-qs-open .fqs-panel-box,
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-qs-open .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(0, 0, 0, 0.09);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-qs-open:hover .fqs-panel-box,
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-qs-open:hover .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+}
+
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-pressed .fqs-panel-box,
+.fqs-applet-box.fqs-panel-light .fqs-qs-slot.fqs-pressed .fqs-panel-box-vertical {
+    background-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(0, 0, 0, 0.05);
+    box-shadow: none;
+}
+
+.fqs-applet-box:highlight .fqs-panel-box,
+.fqs-applet-box:highlight .fqs-panel-box-vertical {
+    background-color: rgba(192, 28, 40, 0.5);
+}
+
+.fqs-panel-icon {
+    icon-size: 16px;
+}
+
+.fqs-panel-battery-label {
+    font-size: 0.9em;
+    font-weight: 600;
+    padding-left: 2px;
+}
+
+/* ============================================================================
+ * FLOATING WINDOWS 11 FLYOUT SHELL
+ * Matches fluent-xapp-status@tylerlmelton (6px floating gap via transparent outer shell)
+ * ============================================================================ */
+.menu.fqs-menu-shell,
+.menu.fqs-menu-shell.fqs-shell-dark,
+.menu.fqs-menu-shell.fqs-shell-light {
+    min-width: 0;
+    padding: 6px;
+    margin: 0;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.popup-menu-content.fqs-menu-box {
+    padding: 0;
+    border-radius: 10px;
+}
+
+.fqs-root {
+    border-radius: 10px;
+    padding: 0;
+    spacing: 0;
+    height: 475px;
+    max-height: 475px;
+}
+
+/* ============================================================================
+ * MAIN VIEW — 3-COLUMN TILES + PAGINATION + SLIDERS + MEDIA + FOOTER
+ * ============================================================================ */
+.fqs-main-body {
+    padding: 16px 18px 12px 18px;
+    spacing: 12px;
+}
+
+.fqs-tiles-wrapper {
+    spacing: 6px;
+}
+
+.fqs-tiles-grid {
+    spacing: 12px;
+}
+
+.fqs-tiles-row {
+    spacing: 12px;
+}
+
+/* Individual Tile Cell (button + centered label underneath) */
+.fqs-tile-cell {
+    spacing: 7px;
+}
+
+.fqs-tile-box {
+    border-radius: 5px;
+    height: 48px;
+    transition-duration: 120ms;
+}
+
+.fqs-tile-btn {
+    border-radius: 5px;
+    height: 48px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-tile-btn-left {
+    border-radius: 5px 0 0 5px;
+    height: 48px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-tile-btn-right {
+    border-radius: 0 5px 5px 0;
+    height: 48px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-tile-sep {
+    width: 1px;
+    margin: 0;
+}
+
+.fqs-tile-icon-pair {
+    spacing: 8px;
+}
+
+.fqs-tile-icon {
+    icon-size: 16px;
+}
+
+.fqs-tile-chevron {
+    icon-size: 13px;
+}
+
+.fqs-tile-label {
+    font-size: 0.85em;
+    font-weight: 400;
+    text-align: center;
+}
+
+/* Right-edge Page Indicator (Windows 11 24H2 scroll dots) */
+.fqs-pager {
+    spacing: 6px;
+    padding-left: 4px;
+    width: 14px;
+}
+
+.fqs-pager-dot-btn {
+    padding: 2px;
+    border-radius: 999px;
+}
+
+.fqs-pager-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    transition-duration: 120ms;
+}
+
+.fqs-pager-dot.fqs-pager-dot-active {
+    width: 5px;
+    height: 11px;
+}
+
+.fqs-pager-arrow {
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.fqs-pager-arrow StIcon {
+    icon-size: 10px;
+}
+
+/* --- Borderless Fluent Sliders --- */
+.fqs-sliders-box {
+    spacing: 8px;
+    padding: 4px 4px 2px 0;
+}
+
+.fqs-slider-row {
+    spacing: 8px;
+    height: 34px;
+}
+
+.fqs-slider-icon-btn {
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-slider-icon-btn StIcon {
+    icon-size: 16px;
+}
+
+.fqs-slider-area {
+    height: 24px;
+}
+
+.fqs-slider-output-btn {
+    border-radius: 5px;
+    height: 32px;
+    padding: 0 7px;
+    transition-duration: 100ms;
+}
+
+.fqs-slider-output-content {
+    spacing: 4px;
+}
+
+.fqs-slider-output-content StIcon {
+    icon-size: 15px;
+}
+
+/* --- Compact Media Mini-Bar (only shown when media is active) --- */
+.fqs-media-card {
+    border-radius: 6px;
+    padding: 8px 10px;
+    spacing: 8px;
+}
+
+.fqs-media-info {
+    spacing: 1px;
+}
+
+.fqs-media-title {
+    font-size: 0.88em;
+    font-weight: 600;
+}
+
+.fqs-media-artist {
+    font-size: 0.78em;
+}
+
+.fqs-media-controls {
+    spacing: 2px;
+}
+
+.fqs-media-btn {
+    border-radius: 5px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-media-btn StIcon {
+    icon-size: 14px;
+}
+
+/* ============================================================================
+ * BOTTOM FOOTER BAR (Main View & Subpages)
+ * ============================================================================ */
+.fqs-footer {
+    border-radius: 0 0 10px 10px;
+    padding: 8px 14px;
+    min-height: 32px;
+    spacing: 6px;
+}
+
+.fqs-footer-batteries {
+    spacing: 2px;
+}
+
+.fqs-footer-battery {
+    border-radius: 5px;
+    padding: 5px 8px;
+    transition-duration: 100ms;
+}
+
+.fqs-footer-device-battery {
+    padding: 5px 6px;
+}
+
+.fqs-footer-battery-box {
+    spacing: 7px;
+}
+
+.fqs-footer-device-battery .fqs-footer-battery-box {
+    spacing: 5px;
+}
+
+.fqs-footer-battery-label {
+    font-size: 0.88em;
+    font-weight: 500;
+}
+
+.fqs-list-right-label {
+    font-size: 0.88em;
+    font-weight: 600;
+    padding-left: 8px;
+    padding-right: 4px;
+}
+
+.fqs-footer-actions {
+    spacing: 2px;
+}
+
+.fqs-footer-btn {
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-footer-btn StIcon {
+    icon-size: 15px;
+}
+
+.fqs-footer-link {
+    border-radius: 5px;
+    padding: 6px 8px;
+    transition-duration: 100ms;
+}
+
+.fqs-footer-link-label {
+    font-size: 0.86em;
+    font-weight: 400;
+}
+
+/* ============================================================================
+ * FULL-FLYOUT SUBPAGES (Wi-Fi, Bluetooth, Power, Sound output)
+ * ============================================================================ */
+.fqs-subpage-header {
+    padding: 12px 16px 10px 10px;
+    spacing: 8px;
+}
+
+.fqs-back-btn {
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.fqs-back-btn StIcon {
+    icon-size: 15px;
+}
+
+.fqs-subpage-title {
+    font-size: 1.02em;
+    font-weight: 600;
+}
+
+.fqs-subpage-progress {
+    height: 2px;
+    margin: 0 16px 6px 16px;
+    border-radius: 999px;
+}
+
+.fqs-subpage-scroll {
+    min-height: 0;
+}
+
+.fqs-subpage-body {
+    padding: 2px 12px 12px 12px;
+    spacing: 4px;
+}
+
+.fqs-subpage-section-label {
+    font-size: 0.9em;
+    font-weight: 600;
+    padding: 8px 8px 4px 8px;
+}
+
+/* Subpage List Row (with signature Win11 left vertical accent pill) */
+.fqs-list-item {
+    border-radius: 6px;
+    padding: 9px 10px 9px 0;
+    transition-duration: 100ms;
+}
+
+.fqs-list-item-card {
+    border-radius: 6px;
+    padding: 10px 12px 10px 0;
+    spacing: 10px;
+}
+
+.fqs-list-row-inner {
+    spacing: 10px;
+}
+
+.fqs-accent-pill-slot {
+    width: 6px;
+    padding-left: 2px;
+}
+
+.fqs-accent-pill {
+    width: 3px;
+    height: 18px;
+    border-radius: 999px;
+}
+
+.fqs-accent-pill-tall {
+    width: 3px;
+    height: 44px;
+    border-radius: 999px;
+}
+
+.fqs-list-icon {
+    icon-size: 18px;
+}
+
+.fqs-list-labels {
+    spacing: 2px;
+}
+
+.fqs-list-title {
+    font-size: 0.92em;
+    font-weight: 400;
+}
+
+.fqs-list-title-active {
+    font-size: 0.92em;
+    font-weight: 500;
+}
+
+.fqs-list-sub {
+    font-size: 0.82em;
+}
+
+.fqs-list-empty {
+    font-size: 0.88em;
+    padding: 16px 12px;
+}
+
+/* Standard Fluent Button (e.g. "Disconnect" / "Connect" on Wi-Fi/BT card) */
+.fqs-action-btn-row {
+    padding: 2px 2px 2px 16px;
+    spacing: 8px;
+}
+
+.fqs-action-btn {
+    border-radius: 5px;
+    padding: 6px 24px;
+    min-width: 112px;
+    transition-duration: 100ms;
+}
+
+.fqs-action-btn-label {
+    font-size: 0.88em;
+    font-weight: 500;
+}
+
+/* Windows 11 Fluent Toggle Switch (in Wi-Fi / Bluetooth / Power headers) */
+.fqs-switch {
+    width: 40px;
+    height: 20px;
+    border-radius: 999px;
+    padding: 3px;
+    transition-duration: 140ms;
+}
+
+.fqs-switch-knob {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    transition-duration: 140ms;
+}
+
+.fqs-switch-state-label {
+    font-size: 0.86em;
+    padding-right: 8px;
+}
+
+/* ============================================================================
+ * FLUENT DARK PALETTE (Windows 11 Dark Acrylic/Mica)
+ * ============================================================================ */
+.menu.fqs-menu-shell.fqs-shell-dark .popup-menu-content.fqs-menu-box,
+.popup-menu-content.fqs-menu-box.fqs-box-dark {
+    background-color: #222226;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+.fqs-dark {
+    background-color: transparent;
+    border-radius: 9px;
+    color: #f3f3f3;
+}
+
+.fqs-dark .fqs-tile-box {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f3f3f3;
+}
+
+.fqs-dark .fqs-tile-btn:hover,
+.fqs-dark .fqs-tile-btn-left:hover,
+.fqs-dark .fqs-tile-btn-right:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.fqs-dark .fqs-tile-sep {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.fqs-dark .fqs-tile-box.fqs-active .fqs-tile-btn:hover,
+.fqs-dark .fqs-tile-box.fqs-active .fqs-tile-btn-left:hover,
+.fqs-dark .fqs-tile-box.fqs-active .fqs-tile-btn-right:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.fqs-dark .fqs-tile-label {
+    color: rgba(243, 243, 243, 0.92);
+}
+
+.fqs-dark .fqs-pager-dot {
+    background-color: rgba(255, 255, 255, 0.32);
+}
+
+.fqs-dark .fqs-pager-dot.fqs-pager-dot-active {
+    background-color: rgba(255, 255, 255, 0.78);
+}
+
+.fqs-dark .fqs-pager-arrow {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.fqs-dark .fqs-pager-arrow:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.fqs-dark .fqs-slider-icon-btn,
+.fqs-dark .fqs-slider-output-btn,
+.fqs-dark .fqs-footer-btn,
+.fqs-dark .fqs-footer-battery,
+.fqs-dark .fqs-footer-link,
+.fqs-dark .fqs-back-btn,
+.fqs-dark .fqs-media-btn {
+    background-color: transparent;
+    color: #f3f3f3;
+}
+
+.fqs-dark .fqs-slider-icon-btn:hover,
+.fqs-dark .fqs-slider-output-btn:hover,
+.fqs-dark .fqs-footer-btn:hover,
+.fqs-dark .fqs-footer-battery:hover,
+.fqs-dark .fqs-footer-link:hover,
+.fqs-dark .fqs-back-btn:hover,
+.fqs-dark .fqs-media-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.fqs-dark .fqs-footer {
+    background-color: rgba(0, 0, 0, 0.24);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.fqs-dark .fqs-media-card {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.fqs-dark .fqs-media-artist,
+.fqs-dark .fqs-list-sub,
+.fqs-dark .fqs-list-empty,
+.fqs-dark .fqs-footer-link-label,
+.fqs-dark .fqs-switch-state-label {
+    color: rgba(243, 243, 243, 0.72);
+}
+
+.fqs-dark .fqs-list-item:hover {
+    background-color: rgba(255, 255, 255, 0.065);
+}
+
+.fqs-dark .fqs-list-item.fqs-item-active,
+.fqs-dark .fqs-list-item-card {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.fqs-dark .fqs-action-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f3f3f3;
+}
+
+.fqs-dark .fqs-action-btn:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+.fqs-dark .fqs-switch {
+    background-color: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.fqs-dark .fqs-switch:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.fqs-dark .fqs-switch-knob {
+    background-color: rgba(255, 255, 255, 0.78);
+}
+
+/* ============================================================================
+ * FLUENT LIGHT PALETTE (Windows 11 Light Acrylic/Mica)
+ * ============================================================================ */
+.menu.fqs-menu-shell.fqs-shell-light .popup-menu-content.fqs-menu-box,
+.popup-menu-content.fqs-menu-box.fqs-box-light {
+    background-color: #f6f6f8;
+    border: 1px solid rgba(0, 0, 0, 0.09);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.fqs-light {
+    background-color: transparent;
+    border-radius: 9px;
+    color: #1a1a1a;
+}
+
+.fqs-light .fqs-tile-box {
+    background-color: rgba(255, 255, 255, 0.80);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #1a1a1a;
+}
+
+.fqs-light .fqs-tile-btn:hover,
+.fqs-light .fqs-tile-btn-left:hover,
+.fqs-light .fqs-tile-btn-right:hover {
+    background-color: rgba(0, 0, 0, 0.045);
+}
+
+.fqs-light .fqs-tile-sep {
+    background-color: rgba(0, 0, 0, 0.09);
+}
+
+.fqs-light .fqs-tile-box.fqs-active .fqs-tile-btn:hover,
+.fqs-light .fqs-tile-box.fqs-active .fqs-tile-btn-left:hover,
+.fqs-light .fqs-tile-box.fqs-active .fqs-tile-btn-right:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.fqs-light .fqs-tile-label {
+    color: rgba(26, 26, 26, 0.92);
+}
+
+.fqs-light .fqs-pager-dot {
+    background-color: rgba(0, 0, 0, 0.26);
+}
+
+.fqs-light .fqs-pager-dot.fqs-pager-dot-active {
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
+.fqs-light .fqs-pager-arrow {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.fqs-light .fqs-pager-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #1a1a1a;
+}
+
+.fqs-light .fqs-slider-icon-btn,
+.fqs-light .fqs-slider-output-btn,
+.fqs-light .fqs-footer-btn,
+.fqs-light .fqs-footer-battery,
+.fqs-light .fqs-footer-link,
+.fqs-light .fqs-back-btn,
+.fqs-light .fqs-media-btn {
+    background-color: transparent;
+    color: #1a1a1a;
+}
+
+.fqs-light .fqs-slider-icon-btn:hover,
+.fqs-light .fqs-slider-output-btn:hover,
+.fqs-light .fqs-footer-btn:hover,
+.fqs-light .fqs-footer-battery:hover,
+.fqs-light .fqs-footer-link:hover,
+.fqs-light .fqs-back-btn:hover,
+.fqs-light .fqs-media-btn:hover {
+    background-color: rgba(0, 0, 0, 0.055);
+}
+
+.fqs-light .fqs-footer {
+    background-color: rgba(0, 0, 0, 0.04);
+    border-top: 1px solid rgba(0, 0, 0, 0.075);
+}
+
+.fqs-light .fqs-media-card {
+    background-color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(0, 0, 0, 0.075);
+}
+
+.fqs-light .fqs-media-artist,
+.fqs-light .fqs-list-sub,
+.fqs-light .fqs-list-empty,
+.fqs-light .fqs-footer-link-label,
+.fqs-light .fqs-switch-state-label {
+    color: rgba(26, 26, 26, 0.68);
+}
+
+.fqs-light .fqs-list-item:hover {
+    background-color: rgba(0, 0, 0, 0.045);
+}
+
+.fqs-light .fqs-list-item.fqs-item-active,
+.fqs-light .fqs-list-item-card {
+    background-color: rgba(255, 255, 255, 0.72);
+}
+
+.fqs-light .fqs-action-btn {
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    color: #1a1a1a;
+}
+
+.fqs-light .fqs-action-btn:hover {
+    background-color: rgba(255, 255, 255, 1.0);
+}
+
+.fqs-light .fqs-switch {
+    background-color: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.50);
+}
+
+.fqs-light .fqs-switch:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.fqs-light .fqs-switch-knob {
+    background-color: rgba(0, 0, 0, 0.62);
+}
+
+/* ============================================================================
+ * INTEGRATED FLUENT XAPP STATUS TRAY & OVERFLOW FLYOUT
+ * ============================================================================ */
+.xapp-status-slot {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    spacing: 0;
+    text-align: center;
+}
+
+.xapp-status-applet.xapp-panel-dark .xapp-status-slot {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.xapp-status-applet.xapp-panel-light .xapp-status-slot {
+    color: rgba(24, 24, 24, 0.92);
+}
+
+.xapp-status-tile {
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    margin: 4px 1px;
+    padding: 0 2px;
+    transition-duration: 120ms;
+}
+
+.xapp-status-slot.vertical .xapp-status-tile {
+    margin: 1px 4px;
+    padding: 2px 0;
+}
+
+.xapp-chevron-icon {
+    icon-size: 14px;
+}
+
+.xapp-status-content {
+    spacing: 4px;
+}
+
+/* Fluent Dark tray tile states */
+.xapp-status-applet.xapp-panel-dark .xapp-status-slot:hover .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.xapp-status-applet.xapp-panel-dark .xapp-status-slot.xapp-status-open .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.xapp-status-applet.xapp-panel-dark .xapp-status-slot.xapp-status-open:hover .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.xapp-status-applet.xapp-panel-dark .xapp-status-slot.xapp-status-pressed .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: none;
+}
+
+/* Fluent Light tray tile states */
+.xapp-status-applet.xapp-panel-light .xapp-status-slot:hover .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.xapp-status-applet.xapp-panel-light .xapp-status-slot.xapp-status-open .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(0, 0, 0, 0.09);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.xapp-status-applet.xapp-panel-light .xapp-status-slot.xapp-status-open:hover .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+}
+
+.xapp-status-applet.xapp-panel-light .xapp-status-slot.xapp-status-pressed .xapp-status-tile {
+    background-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(0, 0, 0, 0.05);
+    box-shadow: none;
+}
+
+.xapp-status-applet:highlight .xapp-status-tile,
+.xapp-status-slot:highlight .xapp-status-tile {
+    background-color: rgba(192, 28, 40, 0.5);
+}
+
+/* Windows 11 Fluent Overflow Flyout */
+.menu.xapp-overflow-menu {
+    min-width: 0;
+    padding: 6px;
+    margin: 0;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .popup-menu-content,
+.popup-menu-content.xapp-overflow-box-dark {
+    background-color: #222226;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .popup-menu-content,
+.popup-menu-content.xapp-overflow-box-light {
+    background-color: #f6f6f8;
+    border: 1px solid rgba(0, 0, 0, 0.09);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    padding: 6px;
+    color: rgba(24, 24, 24, 0.92);
+}
+
+.xapp-overflow-grid {
+    spacing: 2px;
+}
+
+.xapp-overflow-row {
+    spacing: 2px;
+}
+
+.xapp-overflow-slot {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.xapp-overflow-tile {
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    margin: 0;
+    padding: 4px;
+    transition-duration: 120ms;
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .xapp-overflow-slot {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .xapp-overflow-slot:hover .xapp-overflow-tile {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .xapp-overflow-slot.xapp-status-open .xapp-overflow-tile {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .xapp-overflow-slot.xapp-status-pressed .xapp-overflow-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: none;
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .xapp-overflow-slot {
+    color: rgba(24, 24, 24, 0.92);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .xapp-overflow-slot:hover .xapp-overflow-tile {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .xapp-overflow-slot.xapp-status-open .xapp-overflow-tile {
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .xapp-overflow-slot.xapp-status-pressed .xapp-overflow-tile {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.05);
+    box-shadow: none;
+}
+
+.xapp-overflow-empty-bin {
+    padding: 8px 12px;
+}
+
+.xapp-overflow-empty-label {
+    font-size: 0.9em;
+}
+
+.menu.xapp-overflow-menu.xapp-panel-dark .xapp-overflow-empty-label {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.menu.xapp-overflow-menu.xapp-panel-light .xapp-overflow-empty-label {
+    color: rgba(24, 24, 24, 0.55);
+}
+
+.xapp-pin-menu-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* ============================================================================
+ * INTEGRATED REMOVABLE DRIVES FLUENT FLYOUT
+ * ============================================================================ */
+.menu.xapp-drives-menu {
+    min-width: 0;
+    padding: 6px;
+    margin: 0;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.menu.xapp-drives-menu.xapp-panel-dark .popup-menu-content.xapp-drives-box,
+.popup-menu-content.xapp-drives-box.xapp-drives-box-dark {
+    background-color: #222226;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    padding: 0;
+    color: #f3f3f3;
+}
+
+.menu.xapp-drives-menu.xapp-panel-light .popup-menu-content.xapp-drives-box,
+.popup-menu-content.xapp-drives-box.xapp-drives-box-light {
+    background-color: #f6f6f8;
+    border: 1px solid rgba(0, 0, 0, 0.09);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    padding: 0;
+    color: #1a1a1a;
+}
+
+.xapp-drives-root {
+    min-width: 245px;
+    max-width: 310px;
+    background-color: transparent;
+    border-radius: 10px;
+    padding: 0;
+    spacing: 0;
+}
+
+.xapp-drives-header {
+    padding: 11px 14px 6px 14px;
+}
+
+.xapp-drives-title {
+    font-size: 0.94em;
+    font-weight: 600;
+}
+
+.xapp-drives-list {
+    padding: 2px 8px 8px 8px;
+    spacing: 3px;
+}
+
+.xapp-drive-row {
+    spacing: 4px;
+}
+
+.xapp-drive-open-btn {
+    border-radius: 6px;
+    padding: 7px 10px;
+    transition-duration: 100ms;
+}
+
+.xapp-drive-open-content {
+    spacing: 10px;
+}
+
+.xapp-drive-icon {
+    icon-size: 16px;
+}
+
+.xapp-drive-label {
+    font-size: 0.9em;
+    font-weight: 400;
+}
+
+.xapp-drive-eject-btn {
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    transition-duration: 100ms;
+}
+
+.xapp-drives-empty {
+    font-size: 0.88em;
+    padding: 8px 6px;
+}
+
+.xapp-drives-footer {
+    border-radius: 0 0 10px 10px;
+    padding: 7px 10px;
+}
+
+.xapp-drives-footer-btn {
+    border-radius: 5px;
+    padding: 5px 8px;
+    transition-duration: 100ms;
+}
+
+.xapp-drives-footer-label {
+    font-size: 0.86em;
+    font-weight: 400;
+}
+
+/* Dark theme drive flyout */
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drive-open-btn,
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drive-eject-btn,
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drives-footer-btn {
+    background-color: transparent;
+    color: #f3f3f3;
+}
+
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drive-open-btn:hover,
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drive-eject-btn:hover,
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drives-footer-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drives-footer {
+    background-color: rgba(0, 0, 0, 0.24);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drives-footer-label,
+.menu.xapp-drives-menu.xapp-panel-dark .xapp-drives-empty {
+    color: rgba(243, 243, 243, 0.72);
+}
+
+/* Light theme drive flyout */
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drive-open-btn,
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drive-eject-btn,
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drives-footer-btn {
+    background-color: transparent;
+    color: #1a1a1a;
+}
+
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drive-open-btn:hover,
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drive-eject-btn:hover,
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drives-footer-btn:hover {
+    background-color: rgba(0, 0, 0, 0.055);
+}
+
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drives-footer {
+    background-color: rgba(0, 0, 0, 0.04);
+    border-top: 1px solid rgba(0, 0, 0, 0.075);
+}
+
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drives-footer-label,
+.menu.xapp-drives-menu.xapp-panel-light .xapp-drives-empty {
+    color: rgba(26, 26, 26, 0.68);
+}

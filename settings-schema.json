@@ -1,0 +1,330 @@
+{
+    "layout": {
+        "type": "layout",
+        "pages": ["appearance", "toggles", "tray", "panel"],
+        "appearance": {
+            "type": "page",
+            "title": "Appearance",
+            "sections": ["section_style", "section_theme_toggle"]
+        },
+        "toggles": {
+            "type": "page",
+            "title": "Quick Toggles",
+            "sections": ["section_toggles", "section_extras"]
+        },
+        "tray": {
+            "type": "page",
+            "title": "System Tray",
+            "sections": ["section_tray_behavior", "section_tray_flyout", "section_removable_drives"]
+        },
+        "panel": {
+            "type": "page",
+            "title": "Panel & Shortcuts",
+            "sections": ["section_panel", "section_shortcuts"]
+        },
+        "section_tray_behavior": {
+            "type": "section",
+            "title": "Collapsible Tray",
+            "keys": [
+                "showSystemTray",
+                "enable-collapse",
+                "new-icons-default",
+                "always-show-chevron",
+                "pin-hint-label",
+                "reset-pins-button"
+            ]
+        },
+        "section_tray_flyout": {
+            "type": "section",
+            "title": "Overflow Flyout",
+            "keys": [
+                "grid-columns"
+            ]
+        },
+        "section_removable_drives": {
+            "type": "section",
+            "title": "Removable Drives",
+            "keys": [
+                "showRemovableDrives",
+                "removableDrivesLocation"
+            ]
+        },
+        "section_style": {
+            "type": "section",
+            "title": "Fluent Surface & Size",
+            "keys": ["colorMode", "popupWidth"]
+        },
+        "section_theme_toggle": {
+            "type": "section",
+            "title": "Dark Style Toggle Behavior",
+            "keys": ["lightGtkTheme", "darkGtkTheme", "lightCinnamonTheme", "darkCinnamonTheme"]
+        },
+        "section_toggles": {
+            "type": "section",
+            "title": "Visible Quick Toggles",
+            "keys": [
+                "showWifiToggle",
+                "showEthernetToggle",
+                "showBluetoothToggle",
+                "showPowerProfileToggle",
+                "showNightLightToggle",
+                "showDarkModeToggle",
+                "showDndToggle",
+                "showCaffeineToggle",
+                "showPrintersToggle"
+            ]
+        },
+        "section_extras": {
+            "type": "section",
+            "title": "Sliders & Cards",
+            "keys": [
+                "showBrightnessSlider",
+                "showKeyboardBacklightSlider",
+                "showMediaCard",
+                "showScreenshotButton"
+            ]
+        },
+        "section_panel": {
+            "type": "section",
+            "title": "Panel Indicators",
+            "keys": [
+                "panelShowNetwork",
+                "panelShowBluetooth",
+                "panelShowVolume",
+                "panelShowBattery",
+                "panelShowBatteryPercent",
+                "panelShowDnd",
+                "panelShowPrinters"
+            ]
+        },
+        "section_shortcuts": {
+            "type": "section",
+            "title": "Keyboard Shortcut",
+            "keys": ["keyOpen"]
+        }
+    },
+    "colorMode": {
+        "type": "combobox",
+        "default": "auto",
+        "description": "Popup color style",
+        "tooltip": "Auto follows your system dark/light theme preference",
+        "options": {
+            "Auto (Follow System)": "auto",
+            "Fluent Dark": "dark",
+            "Fluent Light": "light"
+        }
+    },
+    "popupWidth": {
+        "type": "spinbutton",
+        "default": 360,
+        "min": 310,
+        "max": 480,
+        "step": 10,
+        "units": "px",
+        "description": "Popup width"
+    },
+    "lightGtkTheme": {
+        "type": "entry",
+        "default": "",
+        "description": "Custom Light GTK theme (optional)",
+        "tooltip": "Leave empty to automatically toggle '-Dark' suffix on your active GTK theme"
+    },
+    "darkGtkTheme": {
+        "type": "entry",
+        "default": "",
+        "description": "Custom Dark GTK theme (optional)",
+        "tooltip": "Leave empty to automatically append '-Dark' to your active GTK theme"
+    },
+    "lightCinnamonTheme": {
+        "type": "entry",
+        "default": "",
+        "description": "Custom Light Cinnamon theme (optional)",
+        "tooltip": "Leave empty to automatically toggle '-Dark' suffix on your active Cinnamon theme"
+    },
+    "darkCinnamonTheme": {
+        "type": "entry",
+        "default": "",
+        "description": "Custom Dark Cinnamon theme (optional)",
+        "tooltip": "Leave empty to automatically append '-Dark' to your active Cinnamon theme"
+    },
+    "showWifiToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Wi-Fi toggle"
+    },
+    "showEthernetToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Ethernet (Wired LAN) toggle (when adapter is present)"
+    },
+    "showBluetoothToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Bluetooth toggle"
+    },
+    "showPowerProfileToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Power Mode toggle (if supported)"
+    },
+    "showNightLightToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Night Light toggle"
+    },
+    "showDarkModeToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Dark Style toggle"
+    },
+    "showDndToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Do Not Disturb toggle"
+    },
+    "showCaffeineToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Keep Awake (Caffeine) toggle"
+    },
+    "showPrintersToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Printers tile"
+    },
+    "showBrightnessSlider": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Brightness slider (when backlight is available)"
+    },
+    "showKeyboardBacklightSlider": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Keyboard Backlight slider (when available)"
+    },
+    "showMediaCard": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Media Player card when audio is playing"
+    },
+    "showScreenshotButton": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Screenshot button in header"
+    },
+    "panelShowNetwork": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Network icon in panel"
+    },
+    "panelShowBluetooth": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Bluetooth icon in panel (when powered on)"
+    },
+    "panelShowVolume": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Volume icon in panel"
+    },
+    "panelShowBattery": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Battery icon in panel (if present)"
+    },
+    "panelShowBatteryPercent": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Battery percentage next to icon"
+    },
+    "panelShowDnd": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Do Not Disturb icon in panel (when active)"
+    },
+    "panelShowPrinters": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Printer icon in panel (when printing or warning)"
+    },
+    "keyOpen": {
+        "type": "keybinding",
+        "default": "<Super>a",
+        "description": "Open Quick Settings popup"
+    },
+    "showSystemTray": {
+        "type": "switch",
+        "default": true,
+        "description": "Enable integrated Fluent XApp system tray",
+        "tooltip": "Display XApp / StatusNotifier tray icons and the Windows 11 overflow chevron alongside Quick Settings."
+    },
+    "enable-collapse": {
+        "type": "switch",
+        "default": true,
+        "description": "Enable collapsible overflow tray",
+        "tooltip": "Collapse unpinned tray icons into a Windows 11-style overflow flyout behind a chevron button.",
+        "dependency": "showSystemTray"
+    },
+    "new-icons-default": {
+        "type": "combobox",
+        "default": "overflow",
+        "description": "Default location for new icons",
+        "options": {
+            "Overflow flyout": "overflow",
+            "Panel (pinned)": "pinned"
+        },
+        "tooltip": "Choose whether newly detected tray icons start inside the overflow flyout or pinned directly on the panel.",
+        "dependency": "enable-collapse"
+    },
+    "always-show-chevron": {
+        "type": "switch",
+        "default": false,
+        "description": "Always show chevron button",
+        "tooltip": "Keep the chevron button visible on the panel even when no icons are currently in the overflow flyout.",
+        "dependency": "enable-collapse"
+    },
+    "grid-columns": {
+        "type": "spinbutton",
+        "default": 4,
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "units": "columns",
+        "description": "Overflow flyout columns",
+        "tooltip": "Maximum number of icon tiles per row in the overflow flyout.",
+        "dependency": "enable-collapse"
+    },
+    "pin-hint-label": {
+        "type": "label",
+        "description": "Tip: Right-click the chevron (or Ctrl+Right-click any tray icon) to pin/unpin icons, or Shift+Left-click any icon to toggle it immediately."
+    },
+    "reset-pins-button": {
+        "type": "button",
+        "description": "Reset all pinned/collapsed icon choices",
+        "callback": "onResetIconStates",
+        "tooltip": "Clear saved per-icon pin states so all icons follow the default location setting.",
+        "dependency": "enable-collapse"
+    },
+    "showRemovableDrives": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Removable Drives indicator",
+        "tooltip": "Display a Removable Drives icon automatically whenever USB or other removable media are mounted.",
+        "dependency": "showSystemTray"
+    },
+    "removableDrivesLocation": {
+        "type": "combobox",
+        "default": "overflow",
+        "description": "Removable Drives location",
+        "options": {
+            "Overflow flyout": "overflow",
+            "Panel (pinned)": "pinned"
+        },
+        "tooltip": "Choose whether the Removable Drives icon appears inside the tray overflow popup or pinned directly on the panel. You can also toggle this via Shift+Click or Right-click -> Pin icons to panel.",
+        "dependency": "showRemovableDrives"
+    },
+    "icon-states": {
+        "type": "generic",
+        "default": {}
+    }
+}

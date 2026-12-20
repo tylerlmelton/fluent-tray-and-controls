@@ -1,0 +1,8 @@
+{
+    "uuid": "fluent-tray-and-controls@tylerlmelton",
+    "name": "Fluent Tray & Controls",
+    "description": "A unified Windows 11 Fluent Quick Settings control center and collapsible XApp system tray for Cinnamon",
+    "version": "1.0.0",
+    "icon": "preferences-system",
+    "max-instances": 1
+}
