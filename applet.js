@@ -1,4 +1,5 @@
 const Applet = imports.ui.applet;
+const ByteArray = imports.byteArray;
 const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
@@ -1464,7 +1465,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             'More Bluetooth settings',
             () => {
                 this.menu.close();
-                Util.spawnCommandLine('blueman-manager');
+                this._openBluetoothSettings();
             }
         );
     }
@@ -2101,6 +2102,36 @@ class FluentQuickSettingsApplet extends Applet.Applet {
     /* ========================================================================
      * EVENTS & LIFECYCLE
      * ======================================================================== */
+    _hasCinnamonBluetoothSettings() {
+        if (GLib.file_test('/usr/share/cinnamon/cinnamon-settings/modules/cs_bluetooth.py', GLib.FileTest.EXISTS)) {
+            return true;
+        }
+        if (GLib.file_test('/usr/share/cinnamon-settings-modern/main.py', GLib.FileTest.EXISTS)) {
+            let csBin = GLib.find_program_in_path('cinnamon-settings');
+            if (csBin) {
+                try {
+                    let [ok, bytes] = GLib.file_get_contents(csBin);
+                    if (ok && bytes && ByteArray.toString(bytes).includes('cinnamon-settings-modern')) {
+                        return true;
+                    }
+                } catch (e) {}
+            }
+        }
+        return false;
+    }
+
+    _openBluetoothSettings() {
+        if (this._hasCinnamonBluetoothSettings()) {
+            Util.spawnCommandLine('cinnamon-settings bluetooth');
+            return;
+        }
+        if (GLib.find_program_in_path('blueman-manager')) {
+            Util.spawnCommandLine('blueman-manager');
+            return;
+        }
+        Util.spawnCommandLine('cinnamon-settings bluetooth');
+    }
+
     _launchScreenshot() {
         const candidates = [
             ['cinnamon-screenshot', '-i'],

@@ -1,3 +1,4 @@
+const ByteArray = imports.byteArray;
 const Cinnamon = imports.gi.Cinnamon;
 const CinnamonDesktop = imports.gi.CinnamonDesktop;
 const Cvc = imports.gi.Cvc;
@@ -3233,8 +3234,25 @@ var PrintersController = class PrintersController {
         };
     }
 
+    _hasModernSettingsApp() {
+        if (!GLib.file_test('/usr/share/cinnamon-settings-modern/main.py', GLib.FileTest.EXISTS)) {
+            return false;
+        }
+        let csBin = GLib.find_program_in_path('cinnamon-settings');
+        if (!csBin) return false;
+        try {
+            let [ok, bytes] = GLib.file_get_contents(csBin);
+            if (ok && bytes && ByteArray.toString(bytes).includes('cinnamon-settings-modern')) {
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
     openSettings() {
-        if (this._hasConfigTool) {
+        if (this._hasModernSettingsApp()) {
+            Util.spawnCommandLine('cinnamon-settings printers');
+        } else if (this._hasConfigTool) {
             Util.spawn([PRINTER_CONFIG_TOOL]);
         } else {
             Util.spawnCommandLine('cinnamon-settings');
