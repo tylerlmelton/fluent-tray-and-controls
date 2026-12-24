@@ -63,7 +63,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         this.metadata = metadata;
         this._orientation = orientation;
-        this._activeSubpage = null; // null | 'wifi' | 'bluetooth' | 'power' | 'audio'
+        this._activeSubpage = null; // null | 'wifi' | 'ethernet' | 'bluetooth' | 'connect' | 'power' | 'audio' | 'printers'
         this._selectedWifiSsid = null;
         this._selectedBtPath = null;
         this._tilePage = 0;
@@ -98,6 +98,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._sysToggles = new Controllers.SystemTogglesController();
         this._media = new Controllers.MediaController();
         this._printers = new Controllers.PrintersController();
+        this._connect = new Controllers.CinnamonConnectController();
         this._accent = new Controllers.AccentColorController(() => this._probeThemeAccentColor());
 
         // --- Build Integrated System Tray + Panel Indicator & Popup UI ---
@@ -169,6 +170,17 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._connectCtrl(this._printers, 'changed', () => {
             this._syncPrinters();
             if (this._activeSubpage === 'printers') this._populatePrintersSubpage();
+        });
+        this._connectCtrl(this._connect, 'changed', () => {
+            this._syncConnect();
+            this._rebuildTileGrid();
+            if (this._activeSubpage === 'connect') {
+                if (this._connect.available) {
+                    this._populateConnectSubpage();
+                } else {
+                    this._closeSubpage(false);
+                }
+            }
         });
 
         // --- Global Keybinding ---
@@ -293,6 +305,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         bind('showWifiToggle', () => this._rebuildTileGrid(true));
         bind('showEthernetToggle', () => this._rebuildTileGrid(true));
         bind('showBluetoothToggle', () => this._rebuildTileGrid(true));
+        bind('showConnectToggle', () => this._rebuildTileGrid(true));
         bind('showPowerProfileToggle', () => this._rebuildTileGrid(true));
         bind('showNightLightToggle', () => this._rebuildTileGrid(true));
         bind('showDarkModeToggle', () => this._rebuildTileGrid(true));
@@ -307,6 +320,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         bind('panelShowNetwork', this._syncPanelVisibility);
         bind('panelShowBluetooth', this._syncPanelVisibility);
+        bind('panelShowConnect', this._syncPanelVisibility);
         bind('panelShowVolume', this._syncPanelVisibility);
         bind('panelShowBattery', this._syncPanelVisibility);
         bind('panelShowBatteryPercent', this._syncBattery);
@@ -384,6 +398,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         this._panelNetIcon = makePanelIcon(['xsi-network-offline-symbolic', 'network-offline-symbolic']);
         this._panelBtIcon = makePanelIcon(['xsi-bluetooth-active-symbolic', 'bluetooth-active-symbolic']);
+        this._panelConnectIcon = makePanelIcon(['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic']);
         this._panelPrinterIcon = makePanelIcon(['xsi-printer-printing-symbolic', 'xsi-printer', 'printer-symbolic']);
         this._panelDndIcon = makePanelIcon(['xsi-notifications-disabled-symbolic', 'notifications-disabled-symbolic']);
         this._panelVolIcon = makePanelIcon(['xsi-audio-volume-medium-symbolic', 'audio-volume-medium-symbolic']);
@@ -400,11 +415,13 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._panelBatBox.hide();
 
         this._panelBtIcon.hide();
+        this._panelConnectIcon.hide();
         this._panelPrinterIcon.hide();
         this._panelDndIcon.hide();
 
         this._panelBox.add(this._panelNetIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelBtIcon, { y_align: St.Align.MIDDLE, y_fill: false });
+        this._panelBox.add(this._panelConnectIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelPrinterIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelDndIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelVolIcon, { y_align: St.Align.MIDDLE, y_fill: false });
@@ -427,6 +444,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         for (let icon of [
             this._panelNetIcon,
             this._panelBtIcon,
+            this._panelConnectIcon,
             this._panelPrinterIcon,
             this._panelDndIcon,
             this._panelVolIcon,
@@ -438,9 +456,11 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
     _syncPanelVisibility() {
         let bt = this._bluetooth.getState();
+        let connect = this._connect.getState();
         let pr = this._printers.getState();
         this._panelNetIcon.visible = this.panelShowNetwork;
         this._panelBtIcon.visible = this.panelShowBluetooth && bt.available && bt.powered;
+        this._panelConnectIcon.visible = this.panelShowConnect && connect.available;
         this._panelPrinterIcon.visible = this.panelShowPrinters && (pr.jobCount > 0 || Boolean(pr.warning));
         this._panelDndIcon.visible = this.panelShowDnd && this._sysToggles.dndEnabled;
         this._panelVolIcon.visible = this.panelShowVolume;
@@ -478,6 +498,19 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         if (this._sysToggles.dndEnabled) {
             lines.push('Do Not Disturb: On');
+        }
+
+        let connect = this._connect.getState();
+        if (connect.available) {
+            if (connect.connectedCount === 1 && connect.activeDevice) {
+                let d = connect.activeDevice;
+                let batPart = d.charge >= 0 ? ` (${d.charge}%${d.charging ? ' ⚡' : ''})` : '';
+                lines.push(`Cinnamon Connect: ${d.name}${batPart}`);
+            } else if (connect.connectedCount > 1) {
+                lines.push(`Cinnamon Connect: ${connect.connectedCount} devices connected`);
+            } else {
+                lines.push('Cinnamon Connect: No devices connected');
+            }
         }
 
         let pr = this._printers.getState();
@@ -731,6 +764,19 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             onSubpage: () => this._openSubpage('bluetooth')
         });
 
+        this._connectTile = new Widgets.FluentTile({
+            mode: 'split',
+            label: 'Connect',
+            tooltip: 'Open Cinnamon Connect Settings',
+            subpageTooltip: 'Connected devices',
+            icon: ['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic'],
+            onToggle: () => {
+                this.menu.close();
+                this._connect.openSettings();
+            },
+            onSubpage: () => this._openSubpage('connect')
+        });
+
         this._powerTile = new Widgets.FluentTile({
             mode: 'split',
             label: 'Power',
@@ -798,6 +844,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             this._wifiTile,
             this._ethernetTile,
             this._btTile,
+            this._connectTile,
             this._powerTile,
             this._nightLightTile,
             this._darkModeTile,
@@ -1013,6 +1060,9 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         if (this.showBluetoothToggle && bt.available) {
             list.push(this._btTile);
         }
+        if (this.showConnectToggle && this._connect.available) {
+            list.push(this._connectTile);
+        }
         if (this.showPowerProfileToggle && this._power.profilesAvailable) {
             list.push(this._powerTile);
         }
@@ -1182,6 +1232,8 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             this._network.requestScan();
         } else if (name === 'bluetooth') {
             this._bluetooth.refresh();
+        } else if (name === 'connect') {
+            this._connect.refresh();
         } else if (name === 'printers') {
             this._printers.refresh();
         }
@@ -1238,6 +1290,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         if (this._activeSubpage === 'wifi') this._populateWifiSubpage();
         else if (this._activeSubpage === 'ethernet') this._populateEthernetSubpage();
         else if (this._activeSubpage === 'bluetooth') this._populateBluetoothSubpage();
+        else if (this._activeSubpage === 'connect') this._populateConnectSubpage();
         else if (this._activeSubpage === 'power') this._populatePowerSubpage();
         else if (this._activeSubpage === 'audio') this._populateAudioSubpage();
         else if (this._activeSubpage === 'printers') this._populatePrintersSubpage();
@@ -1774,6 +1827,121 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         );
     }
 
+    /* --- Subpage 6: Cinnamon Connect (org.cinnamon.Connect) --- */
+    _populateConnectSubpage() {
+        let state = this._connect.getState();
+
+        this._subpageView.configureHeader('Cinnamon Connect', null);
+        this._subpageView.setProgressVisible(false);
+        this._subpageView.clearBody();
+
+        if (!state.available) {
+            this._subpageView.addEmptyMessage('Cinnamon Connect daemon is not running');
+        } else if (state.devices.length === 0) {
+            this._subpageView.addEmptyMessage('No devices found');
+        } else {
+            for (let dev of state.devices) {
+                if (dev.connected && dev.paired) {
+                    let statusParts = ['Connected'];
+                    if (dev.charge >= 0) {
+                        statusParts.push(`${dev.charge}%${dev.charging ? ' ⚡' : ''}`);
+                    }
+                    this._subpageView.addExpandedCard({
+                        icon: dev.icon,
+                        label: dev.name,
+                        subtitle: statusParts.join(' • '),
+                        active: true,
+                        actionLabel: 'Unpair',
+                        onAction: () => this._connect.unpair(dev.objPath)
+                    });
+
+                    this._subpageView.addActionRow({
+                        icon: ['xsi-dialog-information-symbolic', 'dialog-information-symbolic'],
+                        iconSize: 14,
+                        indent: 14,
+                        label: 'Send Ping',
+                        onClick: () => this._connect.ping(dev.objPath)
+                    });
+
+                    this._subpageView.addActionRow({
+                        icon: ['xsi-document-send-symbolic', 'document-send-symbolic', 'mail-send-symbolic'],
+                        iconSize: 14,
+                        indent: 14,
+                        label: 'Send File…',
+                        onClick: () => {
+                            this.menu.close();
+                            this._connect.sendFile(dev.objPath, dev.name);
+                        }
+                    });
+
+                    this._subpageView.addActionRow({
+                        icon: ['xsi-folder-remote-symbolic', 'folder-remote-symbolic', 'folder-symbolic'],
+                        iconSize: 14,
+                        indent: 14,
+                        label: 'Browse Files',
+                        onClick: () => {
+                            this.menu.close();
+                            this._connect.browseFiles(dev.objPath);
+                        }
+                    });
+
+                    this._subpageView.addActionRow({
+                        icon: ['xsi-mail-unread-symbolic', 'mail-unread-symbolic', 'mail-message-new-symbolic'],
+                        iconSize: 14,
+                        indent: 14,
+                        label: 'SMS / Messages',
+                        onClick: () => {
+                            this.menu.close();
+                            this._connect.openSms(dev.objPath);
+                        }
+                    });
+
+                    this._subpageView.addActionRow({
+                        icon: ['xsi-audio-volume-high-symbolic', 'audio-volume-high-symbolic'],
+                        iconSize: 14,
+                        indent: 14,
+                        label: 'Ring Phone',
+                        onClick: () => this._connect.ring(dev.objPath)
+                    });
+                } else if (dev.connected && !dev.paired) {
+                    this._subpageView.addExpandedCard({
+                        icon: dev.icon,
+                        label: dev.name,
+                        subtitle: 'Available to pair',
+                        active: false,
+                        actionLabel: 'Pair',
+                        onAction: () => this._connect.pair(dev.objPath)
+                    });
+                } else {
+                    this._subpageView.addActionRow({
+                        icon: dev.icon,
+                        label: dev.name,
+                        subtitle: dev.paired ? 'Paired • Offline' : 'Offline',
+                        active: false
+                    });
+                }
+            }
+        }
+
+        this._subpageView.setFooter(
+            'Cinnamon Connect settings',
+            () => {
+                this.menu.close();
+                this._connect.openSettings();
+            },
+            [
+                {
+                    icon: ['xsi-view-refresh-symbolic', 'view-refresh-symbolic'],
+                    tooltip: 'Refresh devices',
+                    onClick: () => {
+                        this._connect.refresh();
+                        this._populateConnectSubpage();
+                    }
+                }
+            ]
+        );
+    }
+
     /* ========================================================================
      * STATE SYNCHRONIZATION
      * ======================================================================== */
@@ -1788,6 +1956,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._syncSystemToggles();
         this._syncMedia();
         this._syncPrinters();
+        this._syncConnect();
         this._syncPanelVisibility();
         this._updatePanelTooltip();
     }
@@ -2099,6 +2268,44 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._updatePanelTooltip();
     }
 
+    _syncConnect() {
+        let state = this._connect.getState();
+        this._panelConnectIcon.icon_name = Widgets.resolveIcon(state.panelIcon);
+
+        if (state.connectedCount === 1 && state.activeDevice) {
+            let d = state.activeDevice;
+            let batPart = d.charge >= 0 ? ` (${d.charge}%${d.charging ? ' ⚡' : ''})` : '';
+            this._connectTile.setLabel(d.name);
+            this._connectTile.setTooltip(`Cinnamon Connect: ${d.name}${batPart}`);
+            this._connectTile.setActive(true);
+            this._connectTile.setIcon(d.icon);
+        } else if (state.connectedCount > 1) {
+            this._connectTile.setLabel(`${state.connectedCount} devices`);
+            this._connectTile.setTooltip(`Cinnamon Connect: ${state.connectedCount} devices connected`);
+            this._connectTile.setActive(true);
+            this._connectTile.setIcon(['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic']);
+        } else if (state.unpairedCount > 0) {
+            this._connectTile.setLabel('Connect');
+            this._connectTile.setTooltip(
+                `Cinnamon Connect (${state.unpairedCount} ${state.unpairedCount === 1 ? 'device' : 'devices'} available to pair)`
+            );
+            this._connectTile.setActive(false);
+            this._connectTile.setIcon(['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic']);
+        } else {
+            this._connectTile.setLabel('Connect');
+            this._connectTile.setTooltip(
+                state.devices.length > 0
+                    ? 'Cinnamon Connect (No devices connected)'
+                    : 'Cinnamon Connect (No devices found)'
+            );
+            this._connectTile.setActive(false);
+            this._connectTile.setIcon(['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic']);
+        }
+
+        this._syncPanelVisibility();
+        this._updatePanelTooltip();
+    }
+
     /* ========================================================================
      * EVENTS & LIFECYCLE
      * ======================================================================== */
@@ -2194,6 +2401,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             this._keyboard.refresh();
             this._power.refresh();
             this._bluetooth.refresh();
+            this._connect.refresh();
             this._accent.refresh();
             this._syncAll();
         } else {
@@ -2351,6 +2559,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             this._sysToggles,
             this._media,
             this._printers,
+            this._connect,
             this._accent
         ]) {
             if (ctrl) {

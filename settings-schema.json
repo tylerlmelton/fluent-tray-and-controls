@@ -66,6 +66,7 @@
                 "showWifiToggle",
                 "showEthernetToggle",
                 "showBluetoothToggle",
+                "showConnectToggle",
                 "showPowerProfileToggle",
                 "showNightLightToggle",
                 "showDarkModeToggle",
@@ -90,6 +91,7 @@
             "keys": [
                 "panelShowNetwork",
                 "panelShowBluetooth",
+                "panelShowConnect",
                 "panelShowVolume",
                 "panelShowBattery",
                 "panelShowBatteryPercent",
@@ -162,6 +164,11 @@
         "default": true,
         "description": "Show Bluetooth toggle"
     },
+    "showConnectToggle": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Cinnamon Connect tile (when daemon is active)"
+    },
     "showPowerProfileToggle": {
         "type": "switch",
         "default": true,
@@ -221,6 +228,11 @@
         "type": "switch",
         "default": true,
         "description": "Show Bluetooth icon in panel (when powered on)"
+    },
+    "panelShowConnect": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Cinnamon Connect icon in panel (when daemon is active)"
     },
     "panelShowVolume": {
         "type": "switch",

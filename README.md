@@ -18,8 +18,8 @@ A unified Windows 11 Fluent-styled Quick Settings control center, collapsible XA
 - **External Tray Menu Support:** Preserves X11 modal grab handoff so GTK, Qt, and Electron tray context menus work cleanly inside the overflow flyout.
 
 ### Quick Settings Control Center
-- **Fluent Taskbar Indicator:** Compact Network, Bluetooth, Printers, Do Not Disturb, Volume, and Battery indicators inside an independent rounded Fluent highlight (scroll to adjust volume; middle-click to mute/unmute).
-- **3-Column Quick Tiles:** Windows 11-style rectangular tiles (3×3 paged grid with right-edge pagination dots when more than 9 tiles are enabled) with split toggle/action controls for **Wi-Fi**, **Ethernet**, **Bluetooth**, **Power**, **Night Light** (opens Night Light settings), **Printers**, plus toggles for **Dark Style** (switches system GTK, Cinnamon, GNOME, and XApp portal themes including accent-suffixed Mint themes), **Do Not Disturb**, and **Keep Awake**.
+- **Fluent Taskbar Indicator:** Compact Network, Bluetooth, Cinnamon Connect (when daemon is active), Printers, Do Not Disturb, Volume, and Battery indicators inside an independent rounded Fluent highlight (scroll to adjust volume; middle-click to mute/unmute).
+- **3-Column Quick Tiles:** Windows 11-style rectangular tiles (3×3 paged grid with right-edge pagination dots when more than 9 tiles are enabled) with split toggle/action controls for **Wi-Fi**, **Ethernet**, **Bluetooth**, **Cinnamon Connect** (shown automatically when the daemon is active), **Power**, **Night Light** (opens Night Light settings), **Printers**, plus toggles for **Dark Style** (switches system GTK, Cinnamon, GNOME, and XApp portal themes including accent-suffixed Mint themes), **Do Not Disturb**, and **Keep Awake**.
 - **Borderless Fluent Sliders:** Custom Cairo-drawn sliders with `4px` system-accent tracks and concentric-dot circular thumbs for:
   - **Display Brightness** (supports Cinnamon `csd-power` and external monitors via `ddcutil`; click icon to dim to 1% / restore; trailing button opens Power Management → Brightness)
   - **Keyboard Backlight** (when supported by hardware)
@@ -28,6 +28,7 @@ A unified Windows 11 Fluent-styled Quick Settings control center, collapsible XA
   - **Wi-Fi** (`←` back header, Fluent pill toggle switch, expanded connected card with left accent bar + `Disconnect`, saved/secured network connecting, and `More Wi-Fi settings` + refresh footer)
   - **Ethernet** (wired connection status, connect/disconnect, link speed, and `More network settings`)
   - **Bluetooth** (adapter toggle, paired devices connect/disconnect, and `More Bluetooth settings`)
+  - **Cinnamon Connect** (appears only when the `org.cinnamon.Connect` daemon is running; displays connected devices with battery status, **Unpair**/**Pair**, **Send Ping**, **Send File…**, **Browse Files**, **SMS / Messages**, **Ring Phone**, and `Cinnamon Connect settings`)
   - **Power** (`Energy saver` switch, Power Saver / Balanced / Performance profiles, full **Batteries** breakdown for laptop + peripheral devices, and `More Power & Battery settings`)
   - **Sound output** (`Output device` & `Input device` selection with left accent indicators, Microphone toggle, and `More volume settings`)
   - **Printers** (CUPS D-Bus monitoring, IPP printer warnings, active print queue management with send-to-front / cancel job / cancel all jobs, printer properties, and `More printer settings`)
@@ -46,6 +47,7 @@ A unified Windows 11 Fluent-styled Quick Settings control center, collapsible XA
   - `blueman-manager` (for "More Bluetooth settings")
   - `ddcutil` (for brightness control on external desktop monitors)
   - `system-config-printer` / CUPS (for printer queue & properties actions)
+  - `cinnamon-connect` + `zenity` (for optional Cinnamon Connect integration when the daemon is active)
   - `cinnamon-screenshot` (for the footer Screenshot button)
 
 ## Installation

@@ -2858,6 +2858,11 @@ Signals.addSignalMethods(AccentColorController.prototype);
  *    Cinnamon's built-in printers@cinnamon.org)
  * ============================================================================ */
 const PRINTER_CONFIG_TOOL = 'system-config-printer';
+
+const CONNECT_BUS = 'org.cinnamon.Connect';
+const CONNECT_PATH = '/org/cinnamon/Connect';
+const CONNECT_SERVICE_IFACE = 'org.cinnamon.Connect.Service';
+const CONNECT_DEVICE_IFACE = 'org.cinnamon.Connect.Device';
 const PRINTER_STATE_STOPPED = 5;
 const JOB_STATE_PROCESSING = 5;
 const JOB_STATE_CANCELED = 7;
@@ -3337,3 +3342,318 @@ var PrintersController = class PrintersController {
     }
 };
 Signals.addSignalMethods(PrintersController.prototype);
+
+/* ============================================================================
+ * 10. CINNAMON CONNECT CONTROLLER (org.cinnamon.Connect D-Bus ObjectManager)
+ *     Strictly gated on active daemon presence (never D-Bus auto-activates).
+ * ============================================================================ */
+function _connectDeviceIcon(type) {
+    switch ((type || '').toLowerCase()) {
+        case 'tablet':
+            return ['xsi-input-tablet-symbolic', 'xsi-input-tablet', 'tablet-symbolic', 'phone-symbolic'];
+        case 'laptop':
+        case 'desktop':
+            return ['xsi-computer-symbolic', 'xsi-computer', 'computer-symbolic'];
+        case 'tv':
+            return ['xsi-video-display-symbolic', 'xsi-video-display', 'video-display-symbolic'];
+        case 'phone':
+        case 'smartphone':
+        default:
+            return ['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic'];
+    }
+}
+
+var CinnamonConnectController = class CinnamonConnectController {
+    constructor() {
+        this._destroyed = false;
+        this._available = false;
+        this._devices = [];
+        this._subIds = [];
+        this._cancellable = new Gio.Cancellable();
+        this._watchId = 0;
+
+        try {
+            this._watchId = Gio.bus_watch_name(
+                Gio.BusType.SESSION,
+                CONNECT_BUS,
+                Gio.BusNameWatcherFlags.NONE,
+                () => this._onNameAppeared(),
+                () => this._onNameVanished()
+            );
+        } catch (e) {
+            global.logWarning(`[fluent-tray-and-controls] Cinnamon Connect bus watch failed: ${e.message}`);
+            this._watchId = 0;
+        }
+    }
+
+    get available() {
+        return this._available;
+    }
+
+    _onNameAppeared() {
+        if (this._destroyed) return;
+        let wasAvailable = this._available;
+        this._available = true;
+        this._subscribeSignals();
+        if (!wasAvailable) {
+            this.emit('changed');
+        }
+        this.refresh();
+    }
+
+    _onNameVanished() {
+        if (this._destroyed) return;
+        this._unsubscribeSignals();
+        let hadState = this._available || this._devices.length > 0;
+        this._available = false;
+        this._devices = [];
+        if (hadState) {
+            this.emit('changed');
+        }
+    }
+
+    _subscribeSignals() {
+        if (this._subIds.length > 0) return;
+        const bus = Gio.DBus.session;
+        const onEvent = () => {
+            if (!this._destroyed && this._available) {
+                this.refresh();
+            }
+        };
+
+        this._subIds.push(
+            bus.signal_subscribe(
+                CONNECT_BUS,
+                'org.freedesktop.DBus.Properties',
+                'PropertiesChanged',
+                null,
+                CONNECT_DEVICE_IFACE,
+                Gio.DBusSignalFlags.NONE,
+                onEvent
+            ),
+            bus.signal_subscribe(
+                CONNECT_BUS,
+                'org.freedesktop.DBus.ObjectManager',
+                'InterfacesAdded',
+                CONNECT_PATH,
+                null,
+                Gio.DBusSignalFlags.NONE,
+                onEvent
+            ),
+            bus.signal_subscribe(
+                CONNECT_BUS,
+                'org.freedesktop.DBus.ObjectManager',
+                'InterfacesRemoved',
+                CONNECT_PATH,
+                null,
+                Gio.DBusSignalFlags.NONE,
+                onEvent
+            )
+        );
+    }
+
+    _unsubscribeSignals() {
+        for (let id of this._subIds) {
+            try { Gio.DBus.session.signal_unsubscribe(id); } catch (e) {}
+        }
+        this._subIds = [];
+    }
+
+    _unpack(props, key, fallback) {
+        if (!props || props[key] === undefined) return fallback;
+        try {
+            return props[key].deep_unpack();
+        } catch (e) {
+            try {
+                return props[key].unpack();
+            } catch (_e) {
+                return props[key];
+            }
+        }
+    }
+
+    refresh() {
+        if (this._destroyed || !this._available) return;
+
+        Gio.DBus.session.call(
+            CONNECT_BUS,
+            CONNECT_PATH,
+            'org.freedesktop.DBus.ObjectManager',
+            'GetManagedObjects',
+            null,
+            new GLib.VariantType('(a{oa{sa{sv}}})'),
+            Gio.DBusCallFlags.NO_AUTO_START,
+            2500,
+            this._cancellable,
+            (conn, res) => {
+                if (this._destroyed || !this._available) return;
+                try {
+                    let reply = conn.call_finish(res);
+                    let [objects] = reply.deep_unpack();
+                    this._parseObjects(objects);
+                } catch (e) {
+                    if (!this._destroyed && this._available) {
+                        this._devices = [];
+                        this.emit('changed');
+                    }
+                }
+            }
+        );
+    }
+
+    _parseObjects(objects) {
+        let devices = [];
+        for (let [objPath, ifaces] of Object.entries(objects || {})) {
+            if (!ifaces || !ifaces[CONNECT_DEVICE_IFACE]) continue;
+            let props = ifaces[CONNECT_DEVICE_IFACE];
+            let type = String(this._unpack(props, 'Type', 'phone') || 'phone');
+            let chargeVal = this._unpack(props, 'BatteryCharge', -1);
+            let charge = (typeof chargeVal === 'number' && chargeVal >= 0) ? Math.round(chargeVal) : -1;
+
+            devices.push({
+                objPath,
+                id: String(this._unpack(props, 'Id', objPath) || objPath),
+                name: String(this._unpack(props, 'Name', 'Unknown Device') || 'Unknown Device'),
+                type,
+                icon: _connectDeviceIcon(type),
+                connected: Boolean(this._unpack(props, 'Connected', false)),
+                paired: Boolean(this._unpack(props, 'Paired', false)),
+                charge,
+                charging: Boolean(this._unpack(props, 'BatteryCharging', false))
+            });
+        }
+
+        // Sort: connected+paired first, connected+unpaired second, offline last, then alphabetical
+        devices.sort((a, b) => {
+            let rank = (d) => (d.connected && d.paired) ? 0 : (d.connected ? 1 : 2);
+            let ra = rank(a);
+            let rb = rank(b);
+            if (ra !== rb) return ra - rb;
+            return a.name.localeCompare(b.name);
+        });
+
+        this._devices = devices;
+        this.emit('changed');
+    }
+
+    getState() {
+        let connectedPaired = this._devices.filter(d => d.connected && d.paired);
+        let connectedUnpaired = this._devices.filter(d => d.connected && !d.paired);
+        let activeDevice = connectedPaired.length > 0 ? connectedPaired[0] : null;
+        let panelIcon = activeDevice
+            ? activeDevice.icon
+            : ['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic'];
+
+        return {
+            available: this._available,
+            devices: this._devices,
+            connectedCount: connectedPaired.length,
+            unpairedCount: connectedUnpaired.length,
+            activeDevice,
+            panelIcon
+        };
+    }
+
+    _callDeviceMethod(objPath, method, params = null) {
+        if (this._destroyed || !this._available || !objPath) return;
+        Gio.DBus.session.call(
+            CONNECT_BUS,
+            objPath,
+            CONNECT_DEVICE_IFACE,
+            method,
+            params,
+            null,
+            Gio.DBusCallFlags.NO_AUTO_START,
+            5000,
+            this._cancellable,
+            (conn, res) => {
+                try { conn.call_finish(res); } catch (e) {
+                    global.logWarning(`[fluent-tray-and-controls] Cinnamon Connect ${method} error: ${e.message}`);
+                }
+            }
+        );
+    }
+
+    ping(objPath) {
+        this._callDeviceMethod(objPath, 'Ping', new GLib.Variant('(s)', ['Hello from Cinnamon!']));
+    }
+
+    ring(objPath) {
+        this._callDeviceMethod(objPath, 'Ring');
+    }
+
+    pair(objPath) {
+        this._callDeviceMethod(objPath, 'Pair');
+    }
+
+    unpair(objPath) {
+        this._callDeviceMethod(objPath, 'Unpair');
+    }
+
+    browseFiles(objPath) {
+        this._callDeviceMethod(objPath, 'BrowseFiles');
+    }
+
+    openSms(objPath) {
+        this._callDeviceMethod(objPath, 'OpenSmsWindow');
+    }
+
+    sendFile(objPath, deviceName) {
+        if (this._destroyed || !this._available || !objPath) return;
+        try {
+            let proc = Gio.Subprocess.new(
+                ['zenity', '--file-selection', '--title', `Send file to ${deviceName || 'Device'}`],
+                Gio.SubprocessFlags.STDOUT_PIPE
+            );
+            proc.communicate_utf8_async(null, null, (p, res) => {
+                try {
+                    let [, stdout] = p.communicate_utf8_finish(res);
+                    let selected = stdout ? stdout.trim() : '';
+                    if (p.get_successful() && selected && !this._destroyed && this._available) {
+                        this._callDeviceMethod(objPath, 'SendFile', new GLib.Variant('(s)', [selected]));
+                    }
+                } catch (e) {
+                    global.logWarning(`[fluent-tray-and-controls] Cinnamon Connect file picker error: ${e.message}`);
+                }
+            });
+        } catch (e) {
+            Main.notify('Cinnamon Connect', 'Install zenity or use Nemo right-click to send files.');
+        }
+    }
+
+    openSettings() {
+        if (this._destroyed || !this._available) return;
+        Gio.DBus.session.call(
+            CONNECT_BUS,
+            CONNECT_PATH,
+            CONNECT_SERVICE_IFACE,
+            'OpenSettings',
+            null,
+            null,
+            Gio.DBusCallFlags.NO_AUTO_START,
+            5000,
+            this._cancellable,
+            (conn, res) => {
+                try { conn.call_finish(res); } catch (e) {
+                    global.logWarning(`[fluent-tray-and-controls] Cinnamon Connect OpenSettings error: ${e.message}`);
+                }
+            }
+        );
+    }
+
+    destroy() {
+        this._destroyed = true;
+        if (this._watchId) {
+            try { Gio.bus_unwatch_name(this._watchId); } catch (e) {}
+            this._watchId = 0;
+        }
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
+        this._unsubscribeSignals();
+        this._devices = [];
+        this._available = false;
+    }
+};
+Signals.addSignalMethods(CinnamonConnectController.prototype);
