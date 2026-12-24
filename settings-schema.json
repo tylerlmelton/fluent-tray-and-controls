@@ -232,7 +232,8 @@
     "panelShowConnect": {
         "type": "switch",
         "default": true,
-        "description": "Show Cinnamon Connect icon in panel (when daemon is active)"
+        "description": "Show Cinnamon Connect icon in panel (when daemon is active)",
+        "tooltip": "Automatically hides when the standalone cinnamon-connect@tylerlmelton applet is active on your panel."
     },
     "panelShowVolume": {
         "type": "switch",

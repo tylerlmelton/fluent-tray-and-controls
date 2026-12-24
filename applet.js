@@ -14,6 +14,7 @@ const Util = imports.misc.util;
 const Extension = imports.ui.extension;
 
 const UUID = 'fluent-tray-and-controls@tylerlmelton';
+const STANDALONE_CONNECT_APPLET_UUID = 'cinnamon-connect@tylerlmelton';
 const Me = (typeof Extension.getCurrentExtension === 'function')
     ? Extension.getCurrentExtension()
     : { imports: imports.ui.appletManager.applets[UUID] };
@@ -128,6 +129,9 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         this._panelEditModeId = global.settings.connect('changed::panel-edit-mode', () => {
             this._onPanelEditModeChanged();
+        });
+        this._enabledAppletsId = global.settings.connect('changed::enabled-applets', () => {
+            this._syncPanelVisibility();
         });
 
         // --- Wire Controller Signals ---
@@ -454,13 +458,26 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         }
     }
 
+    _isStandaloneConnectAppletActive() {
+        try {
+            let enabled = global.settings.get_strv('enabled-applets') || [];
+            for (let entry of enabled) {
+                let parts = String(entry).split(':');
+                if (parts.length > 3 && parts[3] === STANDALONE_CONNECT_APPLET_UUID) {
+                    return true;
+                }
+            }
+        } catch (e) {}
+        return false;
+    }
+
     _syncPanelVisibility() {
         let bt = this._bluetooth.getState();
         let connect = this._connect.getState();
         let pr = this._printers.getState();
         this._panelNetIcon.visible = this.panelShowNetwork;
         this._panelBtIcon.visible = this.panelShowBluetooth && bt.available && bt.powered;
-        this._panelConnectIcon.visible = this.panelShowConnect && connect.available;
+        this._panelConnectIcon.visible = this.panelShowConnect && connect.available && !this._isStandaloneConnectAppletActive();
         this._panelPrinterIcon.visible = this.panelShowPrinters && (pr.jobCount > 0 || Boolean(pr.warning));
         this._panelDndIcon.visible = this.panelShowDnd && this._sysToggles.dndEnabled;
         this._panelVolIcon.visible = this.panelShowVolume;
@@ -2527,6 +2544,11 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         if (this._panelEditModeId) {
             try { global.settings.disconnect(this._panelEditModeId); } catch (e) {}
             this._panelEditModeId = 0;
+        }
+
+        if (this._enabledAppletsId) {
+            try { global.settings.disconnect(this._enabledAppletsId); } catch (e) {}
+            this._enabledAppletsId = 0;
         }
 
         if (this._contextMenuOpenId && this._applet_context_menu) {
