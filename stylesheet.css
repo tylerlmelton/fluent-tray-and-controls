@@ -153,8 +153,7 @@
     border-radius: 10px;
     padding: 0;
     spacing: 0;
-    height: 475px;
-    max-height: 475px;
+    min-height: 475px;
 }
 
 /* ============================================================================

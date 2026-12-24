@@ -1169,23 +1169,39 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         let pageStart = this._tilePage * TILES_PER_PAGE;
         let pageTiles = visible.slice(pageStart, pageStart + TILES_PER_PAGE);
+        let rowCount = hasPager ? 3 : Math.ceil(pageTiles.length / 3);
 
-        for (let r = 0; r < pageTiles.length; r += 3) {
+        for (let rowIdx = 0; rowIdx < rowCount; rowIdx++) {
+            let r = rowIdx * 3;
             let row = new St.BoxLayout({
                 style_class: 'fqs-tiles-row',
                 vertical: false
             });
 
-            for (let c = 0; c < 3; c++) {
-                let tile = pageTiles[r + c];
-                if (tile) {
-                    tile.actor.set_width(colWidth);
-                    row.add(tile.actor, { expand: true, x_fill: true });
-                } else {
-                    let spacer = new St.Widget();
-                    spacer.set_width(colWidth);
-                    row.add(spacer, { expand: true, x_fill: true });
+            if (r < pageTiles.length) {
+                for (let c = 0; c < 3; c++) {
+                    let tile = pageTiles[r + c];
+                    if (tile) {
+                        tile.actor.set_width(colWidth);
+                        row.add(tile.actor, { expand: true, x_fill: true });
+                    } else {
+                        let spacer = new St.Widget();
+                        spacer.set_width(colWidth);
+                        row.add(spacer, { expand: true, x_fill: true });
+                    }
                 }
+            } else {
+                // Keep paged grid height identical to a full 3-row page
+                let dummyCell = new St.BoxLayout({
+                    style_class: 'fqs-tile-cell',
+                    vertical: true,
+                    reactive: false,
+                    opacity: 0
+                });
+                dummyCell.add(new St.Widget({ style_class: 'fqs-tile-box', reactive: false }));
+                dummyCell.add(new St.Label({ text: ' ', style_class: 'fqs-tile-label', reactive: false }));
+                dummyCell.set_width(colWidth);
+                row.add(dummyCell, { expand: true, x_fill: true });
             }
             this._tilesGrid.add(row, { x_fill: true });
         }
@@ -1257,6 +1273,10 @@ class FluentQuickSettingsApplet extends Applet.Applet {
 
         this._refreshActiveSubpage();
 
+        let minH = Math.round(475 * (global.ui_scale || 1));
+        let currentH = this._root ? Math.round(this._root.get_height()) : 0;
+        this._subpageView.actor.set_height(Math.max(minH, currentH));
+
         this._mainView.remove_all_transitions();
         this._subpageView.actor.remove_all_transitions();
         this._mainView.hide();
@@ -1286,6 +1306,7 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._subpageView.actor.remove_all_transitions();
         this._mainView.remove_all_transitions();
         this._subpageView.actor.hide();
+        this._subpageView.actor.set_height(-1);
         this._mainView.show();
 
         if (animate && Widgets.animationsEnabled()) {
