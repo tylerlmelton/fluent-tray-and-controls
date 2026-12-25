@@ -26,7 +26,7 @@ const Tray = Me.imports.tray;
 const TILES_PER_PAGE = 9; // 3 rows x 3 columns
 const PAGE_TRANSITION_MS = 170;
 
-// Optional external-applet docking registry (used by companion applets like CinnaTileApplet)
+// Optional external-applet docking registry (used by companion applets like CinnaTileApplet & Clipboard History)
 function getFluentExternalSlotRegistry() {
     if (!globalThis.__fluentTrayExternalSlot) {
         let reg = {
@@ -48,12 +48,19 @@ function getFluentExternalSlotRegistry() {
             notifyHostMenuOpened(host) {
                 this.emit('host-menu-opened', host);
             },
+            notifyExternalMenuOpened(host, sourceWidget) {
+                this.emit('external-menu-opened', host, sourceWidget || null);
+            },
             getHostForMonitor(monitorIndex) {
                 return this.hosts.find(h => h.getMonitorIndex() === monitorIndex) || null;
             }
         };
         Signals.addSignalMethods(reg);
         globalThis.__fluentTrayExternalSlot = reg;
+    } else if (typeof globalThis.__fluentTrayExternalSlot.notifyExternalMenuOpened !== 'function') {
+        globalThis.__fluentTrayExternalSlot.notifyExternalMenuOpened = function(host, sourceWidget) {
+            this.emit('external-menu-opened', host, sourceWidget || null);
+        };
     }
     return globalThis.__fluentTrayExternalSlot;
 }
@@ -237,12 +244,13 @@ class FluentQuickSettingsApplet extends Applet.Applet {
                 if (self._externalSlot.get_n_children() === 0)
                     self._externalSlot.hide();
             },
-            closeMenus() {
+            closeMenus(sourceWidget = null) {
                 self.closeQuickSettings(false);
                 if (self._tray) {
                     self._tray.closeOverflowMenu(false);
                     self._tray.closeDrivesMenu(false);
                 }
+                getFluentExternalSlotRegistry().notifyExternalMenuOpened(self._externalHost, sourceWidget);
             }
         };
         getFluentExternalSlotRegistry().registerHost(this._externalHost);
