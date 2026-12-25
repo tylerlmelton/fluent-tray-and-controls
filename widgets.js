@@ -1,5 +1,6 @@
 const Cairo = imports.cairo;
 const Clutter = imports.gi.Clutter;
+const GLib = imports.gi.GLib;
 const Gtk = imports.gi.Gtk;
 const Pango = imports.gi.Pango;
 const St = imports.gi.St;
@@ -774,9 +775,11 @@ var SubpageView = class SubpageView {
         this._headerSwitch = null;
 
         this.actor = new St.BoxLayout({
-            vertical: true
+            vertical: true,
+            clip_to_allocation: true
         });
         this.actor.hide();
+        this._scrollRestoreId = 0;
 
         // Header: [<-] [Title]        [Optional Toggle Switch]
         this._header = new St.BoxLayout({
@@ -821,7 +824,9 @@ var SubpageView = class SubpageView {
         this._scroll = new St.ScrollView({
             style_class: 'fqs-subpage-scroll',
             x_fill: true,
-            y_fill: true
+            y_fill: true,
+            clip_to_allocation: true,
+            overlay_scrollbars: true
         });
         this._scroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
 
@@ -867,7 +872,45 @@ var SubpageView = class SubpageView {
     }
 
     clearBody() {
+        this._cancelScrollRestore();
         this._body.destroy_all_children();
+    }
+
+    _cancelScrollRestore() {
+        if (this._scrollRestoreId) {
+            GLib.source_remove(this._scrollRestoreId);
+            this._scrollRestoreId = 0;
+        }
+    }
+
+    getScrollValue() {
+        let vbar = this._scroll ? this._scroll.get_vscroll_bar() : null;
+        let adj = vbar ? vbar.get_adjustment() : null;
+        return adj ? adj.value : 0;
+    }
+
+    resetScroll() {
+        this._cancelScrollRestore();
+        let vbar = this._scroll ? this._scroll.get_vscroll_bar() : null;
+        let adj = vbar ? vbar.get_adjustment() : null;
+        if (adj) adj.value = 0;
+    }
+
+    restoreScroll(value) {
+        this._cancelScrollRestore();
+        if (!value || value <= 0) return;
+        this._scrollRestoreId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._scrollRestoreId = 0;
+            if (!this._scroll || this._scroll.is_finalized()) return GLib.SOURCE_REMOVE;
+            let vbar = this._scroll.get_vscroll_bar();
+            let adj = vbar ? vbar.get_adjustment() : null;
+            if (adj) {
+                let maxVal = Math.max(0, adj.upper - adj.page_size);
+                adj.value = Math.min(value, maxVal);
+            }
+            this._scroll.queue_redraw();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     clearFooter() {
@@ -1007,6 +1050,7 @@ var SubpageView = class SubpageView {
             });
             sub.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             labels.add(sub, { x_fill: true, x_align: St.Align.START });
+            card._subtitleLabel = sub;
         }
         topRow.add(labels, { expand: true, x_fill: true, y_align: St.Align.MIDDLE, y_fill: false });
 
@@ -1233,9 +1277,13 @@ var SubpageView = class SubpageView {
             }
             this._footer.add(actBox, { y_align: St.Align.MIDDLE, y_fill: false });
         }
+        if (this._scroll && !this._scroll.is_finalized()) {
+            this._scroll.queue_redraw();
+        }
     }
 
     destroy() {
+        this._cancelScrollRestore();
         if (this._tooltip) {
             try { this._tooltip.destroy(); } catch (e) {}
             this._tooltip = null;

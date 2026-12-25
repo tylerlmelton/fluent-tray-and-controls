@@ -3492,7 +3492,7 @@ var CinnamonConnectController = class CinnamonConnectController {
                     let [objects] = reply.deep_unpack();
                     this._parseObjects(objects);
                 } catch (e) {
-                    if (!this._destroyed && this._available) {
+                    if (!this._destroyed && this._available && this._devices.length > 0) {
                         this._devices = [];
                         this.emit('changed');
                     }
@@ -3532,8 +3532,18 @@ var CinnamonConnectController = class CinnamonConnectController {
             return a.name.localeCompare(b.name);
         });
 
+        let prevSig = this._devicesSignature(this._devices);
+        let nextSig = this._devicesSignature(devices);
         this._devices = devices;
-        this.emit('changed');
+        if (prevSig !== nextSig) {
+            this.emit('changed');
+        }
+    }
+
+    _devicesSignature(devices) {
+        return (devices || []).map(d =>
+            `${d.objPath}|${d.id}|${d.name}|${d.type}|${d.connected ? 1 : 0}|${d.paired ? 1 : 0}|${d.charge}|${d.charging ? 1 : 0}`
+        ).join('\n');
     }
 
     getState() {

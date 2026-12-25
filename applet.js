@@ -562,7 +562,10 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this.menu.addActor(this._root);
 
         // --- VIEW 1: MAIN QUICK SETTINGS PAGE ---
-        this._mainView = new St.BoxLayout({ vertical: true });
+        this._mainView = new St.BoxLayout({
+            vertical: true,
+            clip_to_allocation: true
+        });
 
         this._mainBody = new St.BoxLayout({
             style_class: 'fqs-main-body',
@@ -1268,6 +1271,10 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._activeSubpage = name;
         this._selectedWifiSsid = null;
         this._selectedBtPath = null;
+        this._lastConnectSubpageKey = null;
+        this._lastConnectStructureKey = null;
+        this._connectSubpageCards = null;
+        this._subpageView.resetScroll();
 
         if (name === 'wifi') {
             this._network.requestScan();
@@ -1297,11 +1304,22 @@ class FluentQuickSettingsApplet extends Applet.Applet {
                 translation_x: 0,
                 opacity: 255,
                 duration: PAGE_TRANSITION_MS,
-                mode: Clutter.AnimationMode.EASE_OUT_QUAD
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => {
+                    if (this._subpageView && this._subpageView.actor && !this._subpageView.actor.is_finalized()) {
+                        this._subpageView.actor.translation_x = 0;
+                        this._subpageView.actor.queue_redraw();
+                    }
+                    if (this._root && !this._root.is_finalized()) {
+                        this._root.queue_redraw();
+                    }
+                }
             });
         } else {
             this._subpageView.actor.translation_x = 0;
             this._subpageView.actor.opacity = 255;
+            this._subpageView.actor.queue_redraw();
+            if (this._root) this._root.queue_redraw();
         }
     }
 
@@ -1310,6 +1328,9 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._activeSubpage = null;
         this._selectedWifiSsid = null;
         this._selectedBtPath = null;
+        this._lastConnectSubpageKey = null;
+        this._lastConnectStructureKey = null;
+        this._connectSubpageCards = null;
 
         this._subpageView.actor.remove_all_transitions();
         this._mainView.remove_all_transitions();
@@ -1324,11 +1345,22 @@ class FluentQuickSettingsApplet extends Applet.Applet {
                 translation_x: 0,
                 opacity: 255,
                 duration: PAGE_TRANSITION_MS,
-                mode: Clutter.AnimationMode.EASE_OUT_QUAD
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => {
+                    if (this._mainView && !this._mainView.is_finalized()) {
+                        this._mainView.translation_x = 0;
+                        this._mainView.queue_redraw();
+                    }
+                    if (this._root && !this._root.is_finalized()) {
+                        this._root.queue_redraw();
+                    }
+                }
             });
         } else {
             this._mainView.translation_x = 0;
             this._mainView.opacity = 255;
+            this._mainView.queue_redraw();
+            if (this._root) this._root.queue_redraw();
         }
     }
 
@@ -1874,32 +1906,79 @@ class FluentQuickSettingsApplet extends Applet.Applet {
     }
 
     /* --- Subpage 6: Cinnamon Connect (org.cinnamon.Connect) --- */
+    _formatConnectStatus(dev) {
+        let statusParts = ['Connected'];
+        if (dev.charge >= 0) {
+            statusParts.push(`${dev.charge}%${dev.charging ? ' ⚡' : ''}`);
+        }
+        return statusParts.join(' • ');
+    }
+
     _populateConnectSubpage() {
         let state = this._connect.getState();
+        let devList = state.devices || [];
+        let structureKey = `${state.available ? 1 : 0}|` + devList.map(d =>
+            `${d.objPath}:${d.name}:${d.type}:${d.connected ? 1 : 0}:${d.paired ? 1 : 0}`
+        ).join(';');
+        let renderKey = `${structureKey}|` + devList.map(d =>
+            `${d.charge}:${d.charging ? 1 : 0}`
+        ).join(';');
+
+        if (this._lastConnectSubpageKey === renderKey) {
+            return;
+        }
+
+        // If only battery charge/charging changed on connected devices, update subtitles in place
+        // instead of destroying and recreating subpage rows while scrolling or hovering buttons.
+        if (this._lastConnectStructureKey === structureKey && this._connectSubpageCards) {
+            let canUpdateInPlace = true;
+            for (let dev of devList) {
+                if (dev.connected && dev.paired) {
+                    let card = this._connectSubpageCards[dev.objPath];
+                    if (!card || card.is_finalized() || !card._subtitleLabel) {
+                        canUpdateInPlace = false;
+                        break;
+                    }
+                }
+            }
+            if (canUpdateInPlace) {
+                for (let dev of devList) {
+                    if (dev.connected && dev.paired) {
+                        this._connectSubpageCards[dev.objPath]._subtitleLabel.set_text(
+                            this._formatConnectStatus(dev)
+                        );
+                    }
+                }
+                this._lastConnectSubpageKey = renderKey;
+                return;
+            }
+        }
+
+        let prevScroll = (this._lastConnectStructureKey !== null)
+            ? this._subpageView.getScrollValue()
+            : 0;
 
         this._subpageView.configureHeader('Cinnamon Connect', null);
         this._subpageView.setProgressVisible(false);
         this._subpageView.clearBody();
+        this._connectSubpageCards = {};
 
         if (!state.available) {
             this._subpageView.addEmptyMessage('Cinnamon Connect daemon is not running');
-        } else if (state.devices.length === 0) {
+        } else if (devList.length === 0) {
             this._subpageView.addEmptyMessage('No devices found');
         } else {
-            for (let dev of state.devices) {
+            for (let dev of devList) {
                 if (dev.connected && dev.paired) {
-                    let statusParts = ['Connected'];
-                    if (dev.charge >= 0) {
-                        statusParts.push(`${dev.charge}%${dev.charging ? ' ⚡' : ''}`);
-                    }
-                    this._subpageView.addExpandedCard({
+                    let card = this._subpageView.addExpandedCard({
                         icon: dev.icon,
                         label: dev.name,
-                        subtitle: statusParts.join(' • '),
+                        subtitle: this._formatConnectStatus(dev),
                         active: true,
                         actionLabel: 'Unpair',
                         onAction: () => this._connect.unpair(dev.objPath)
                     });
+                    this._connectSubpageCards[dev.objPath] = card;
 
                     this._subpageView.addActionRow({
                         icon: ['xsi-dialog-information-symbolic', 'dialog-information-symbolic'],
@@ -1981,11 +2060,16 @@ class FluentQuickSettingsApplet extends Applet.Applet {
                     tooltip: 'Refresh devices',
                     onClick: () => {
                         this._connect.refresh();
-                        this._populateConnectSubpage();
                     }
                 }
             ]
         );
+
+        this._lastConnectStructureKey = structureKey;
+        this._lastConnectSubpageKey = renderKey;
+        if (prevScroll > 0) {
+            this._subpageView.restoreScroll(prevScroll);
+        }
     }
 
     /* ========================================================================
