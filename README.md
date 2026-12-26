@@ -18,7 +18,7 @@ A unified Windows 11 Fluent-styled Quick Settings control center, collapsible XA
 - **External Tray Menu Support:** Preserves X11 modal grab handoff so GTK, Qt, and Electron tray context menus work cleanly inside the overflow flyout.
 
 ### Quick Settings Control Center
-- **Fluent Taskbar Indicator:** Compact Network, Bluetooth, Cinnamon Connect (when daemon is active), Printers, Do Not Disturb, Volume, and Battery indicators inside an independent rounded Fluent highlight (scroll to adjust volume; middle-click to mute/unmute).
+- **Fluent Taskbar Indicator:** Compact Network, Bluetooth, Cinnamon Connect (when daemon is active), Printers, Volume, and Battery indicators inside an independent rounded Fluent highlight (scroll to adjust volume; middle-click to mute/unmute).
 - **3-Column Quick Tiles:** Windows 11-style rectangular tiles (3×3 paged grid with right-edge pagination dots when more than 9 tiles are enabled) with split toggle/action controls for **Wi-Fi**, **Ethernet**, **Bluetooth**, **Cinnamon Connect** (shown automatically when the daemon is active), **Power**, **Night Light** (opens Night Light settings), **Printers**, plus toggles for **Dark Style** (switches system GTK, Cinnamon, GNOME, and XApp portal themes including accent-suffixed Mint themes), **Do Not Disturb**, and **Keep Awake**.
 - **Borderless Fluent Sliders:** Custom Cairo-drawn sliders with `4px` system-accent tracks and concentric-dot circular thumbs for:
   - **Display Brightness** (supports Cinnamon `csd-power` and external monitors via `ddcutil`; click icon to dim to 1% / restore; trailing button opens Power Management → Brightness)

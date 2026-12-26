@@ -95,7 +95,6 @@
                 "panelShowVolume",
                 "panelShowBattery",
                 "panelShowBatteryPercent",
-                "panelShowDnd",
                 "panelShowPrinters"
             ]
         },
@@ -249,11 +248,6 @@
         "type": "switch",
         "default": true,
         "description": "Show Battery percentage next to icon"
-    },
-    "panelShowDnd": {
-        "type": "switch",
-        "default": true,
-        "description": "Show Do Not Disturb icon in panel (when active)"
     },
     "panelShowPrinters": {
         "type": "switch",

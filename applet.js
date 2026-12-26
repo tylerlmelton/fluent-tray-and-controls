@@ -336,7 +336,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         bind('panelShowVolume', this._syncPanelVisibility);
         bind('panelShowBattery', this._syncPanelVisibility);
         bind('panelShowBatteryPercent', this._syncBattery);
-        bind('panelShowDnd', this._syncPanelVisibility);
         bind('panelShowPrinters', this._syncPanelVisibility);
 
         bind('keyOpen', this._bindKeybinding);
@@ -412,7 +411,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._panelBtIcon = makePanelIcon(['xsi-bluetooth-active-symbolic', 'bluetooth-active-symbolic']);
         this._panelConnectIcon = makePanelIcon(['xsi-phone-apple-iphone-symbolic', 'xsi-phone-apple-iphone', 'phone-symbolic', 'smartphone-symbolic']);
         this._panelPrinterIcon = makePanelIcon(['xsi-printer-printing-symbolic', 'xsi-printer', 'printer-symbolic']);
-        this._panelDndIcon = makePanelIcon(['xsi-notifications-disabled-symbolic', 'notifications-disabled-symbolic']);
         this._panelVolIcon = makePanelIcon(['xsi-audio-volume-medium-symbolic', 'audio-volume-medium-symbolic']);
 
         this._panelBatBox = new St.BoxLayout({ vertical: false });
@@ -429,13 +427,11 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._panelBtIcon.hide();
         this._panelConnectIcon.hide();
         this._panelPrinterIcon.hide();
-        this._panelDndIcon.hide();
 
         this._panelBox.add(this._panelNetIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelBtIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelConnectIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelPrinterIcon, { y_align: St.Align.MIDDLE, y_fill: false });
-        this._panelBox.add(this._panelDndIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelVolIcon, { y_align: St.Align.MIDDLE, y_fill: false });
         this._panelBox.add(this._panelBatBox, { y_align: St.Align.MIDDLE, y_fill: false });
 
@@ -458,7 +454,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
             this._panelBtIcon,
             this._panelConnectIcon,
             this._panelPrinterIcon,
-            this._panelDndIcon,
             this._panelVolIcon,
             this._panelBatIcon
         ]) {
@@ -487,7 +482,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         this._panelBtIcon.visible = this.panelShowBluetooth && bt.available && bt.powered;
         this._panelConnectIcon.visible = this.panelShowConnect && connect.available && !this._isStandaloneConnectAppletActive();
         this._panelPrinterIcon.visible = this.panelShowPrinters && (pr.jobCount > 0 || Boolean(pr.warning));
-        this._panelDndIcon.visible = this.panelShowDnd && this._sysToggles.dndEnabled;
         this._panelVolIcon.visible = this.panelShowVolume;
         this._panelBatBox.visible = this.panelShowBattery && Boolean(this._power.battery);
         if (this._isVerticalPanel()) {
@@ -519,10 +513,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         let devBatteries = this._power.deviceBatteries || [];
         for (let dev of devBatteries) {
             lines.push(dev.statusText);
-        }
-
-        if (this._sysToggles.dndEnabled) {
-            lines.push('Do Not Disturb: On');
         }
 
         let connect = this._connect.getState();
@@ -2342,9 +2332,6 @@ class FluentQuickSettingsApplet extends Applet.Applet {
         let caf = this._sysToggles.caffeineEnabled;
         this._caffeineTile.setActive(caf);
         this._caffeineTile.setTooltip(`Keep Awake: ${caf ? 'Active' : 'Off'}`);
-
-        this._syncPanelVisibility();
-        this._updatePanelTooltip();
     }
 
     _syncMedia() {
