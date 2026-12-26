@@ -830,12 +830,31 @@ var SubpageView = class SubpageView {
         });
         this._scroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
 
+        // Keep the direct StScrollable child of St.ScrollView free of CSS padding:
+        // Cinnamon's StBoxLayout.get_paint_volume() truncates scrollable paint
+        // volumes by horizontal padding, leaving an un-redrawn vertical strip
+        // along the right edge during clipped redraws (scrolling & hover).
+        this._scrollViewport = new St.BoxLayout({
+            vertical: true
+        });
         this._body = new St.BoxLayout({
             style_class: 'fqs-subpage-body',
             vertical: true
         });
-        this._scroll.add_actor(this._body);
+        this._scrollViewport.add(this._body, { x_fill: true });
+        this._scroll.add_actor(this._scrollViewport);
         this.actor.add(this._scroll, { expand: true, x_fill: true, y_fill: true });
+
+        let vbar = this._scroll.get_vscroll_bar();
+        let vadj = vbar ? vbar.get_adjustment() : null;
+        if (vadj) {
+            this._vadj = vadj;
+            this._vadjChangedId = vadj.connect('notify::value', () => {
+                if (this.actor && !this.actor.is_finalized()) {
+                    this.actor.queue_redraw();
+                }
+            });
+        }
 
         // Dedicated Footer Strip ("More ... settings" + optional refresh icon)
         this._footer = new St.BoxLayout({
@@ -1284,6 +1303,11 @@ var SubpageView = class SubpageView {
 
     destroy() {
         this._cancelScrollRestore();
+        if (this._vadj && this._vadjChangedId) {
+            try { this._vadj.disconnect(this._vadjChangedId); } catch (e) {}
+            this._vadjChangedId = 0;
+            this._vadj = null;
+        }
         if (this._tooltip) {
             try { this._tooltip.destroy(); } catch (e) {}
             this._tooltip = null;
