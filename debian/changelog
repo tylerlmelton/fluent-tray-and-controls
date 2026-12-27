@@ -1,0 +1,9 @@
+cinnamon-applet-fluent-tray-and-controls (1.2.0) noble; urgency=medium
+
+  * Release v1.2.0 with Debian packaging for Launchpad PPA builds.
+  * Install applet system-wide to /usr/share/cinnamon/applets/fluent-tray-and-controls@tylerlmelton.
+  * Remove Do Not Disturb panel indicator while keeping the Quick Settings tile.
+  * Include subpage scroll/slide-in redraw fixes, multi-applet external slot
+    docking, Cinnamon Connect integration, and constant paged grid height.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Sun, 27 Dec 2026 16:35:00 -0600

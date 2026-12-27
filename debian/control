@@ -1,0 +1,39 @@
+Source: cinnamon-applet-fluent-tray-and-controls
+Section: x11
+Priority: optional
+Maintainer: Tyler Melton <tylerlmelton@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/tylerlmelton/fluent-tray-and-controls
+Vcs-Git: https://github.com/tylerlmelton/fluent-tray-and-controls.git
+Vcs-Browser: https://github.com/tylerlmelton/fluent-tray-and-controls
+Rules-Requires-Root: no
+
+Package: cinnamon-applet-fluent-tray-and-controls
+Architecture: all
+Depends:
+ ${misc:Depends},
+ cinnamon (>= 6.0),
+ gir1.2-cinnamondesktop-3.0,
+ gir1.2-cvc-1.0,
+ gir1.2-nm-1.0,
+ gir1.2-upowerglib-1.0,
+ gir1.2-xapp-1.0,
+Recommends:
+ blueman,
+ power-profiles-daemon,
+ system-config-printer,
+Suggests:
+ ddcutil,
+ zenity,
+Description: Windows 11 Fluent Quick Settings and collapsible system tray for Cinnamon
+ Fluent Tray & Controls is a unified Windows 11 Fluent-styled Quick Settings
+ control center, collapsible XApp/StatusNotifier system tray, and Removable
+ Drives manager for the Cinnamon 6.x desktop environment.
+ .
+ Features include a 3-column paged quick-toggle grid (Wi-Fi, Ethernet,
+ Bluetooth, optional Cinnamon Connect, Power Modes, Night Light, Dark Style,
+ Do Not Disturb, Keep Awake, and Printers), Cairo-drawn Display Brightness,
+ Keyboard Backlight, and Volume sliders, slide-in detail subpages, peripheral
+ device battery indicators, smart light-mode tray icon adaptation, Blur
+ Cinnamon compatibility, and inline docking for companion applets.

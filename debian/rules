@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+
+UUID := fluent-tray-and-controls@tylerlmelton
+PKGDIR := $(CURDIR)/debian/cinnamon-applet-fluent-tray-and-controls
+APPLETDIR := $(PKGDIR)/usr/share/cinnamon/applets/$(UUID)
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	# Pure Cinnamon JS/CSS/JSON applet; no compilation step required
+
+override_dh_auto_test:
+	# Skip automated tests during package build
+
+override_dh_auto_install:
+	install -d "$(APPLETDIR)"
+	install -m 0644 \
+		metadata.json \
+		settings-schema.json \
+		stylesheet.css \
+		applet.js \
+		controllers.js \
+		widgets.js \
+		tray.js \
+		"$(APPLETDIR)/"
