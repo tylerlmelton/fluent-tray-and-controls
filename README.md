@@ -42,10 +42,10 @@ A unified Windows 11 Fluent-styled Quick Settings control center, collapsible XA
 ## Requirements & Optional Dependencies
 
 - **Cinnamon 6.x** (tested on Linux Mint / Cinnamon 6.8 on X11)
+- `ddcutil` (for brightness control on external desktop monitors)
 - Optional tools used when present:
   - `power-profiles-daemon` (for Power Mode switching)
   - `blueman-manager` (for "More Bluetooth settings")
-  - `ddcutil` (for brightness control on external desktop monitors)
   - `system-config-printer` / CUPS (for printer queue & properties actions)
   - `cinnamon-connect` + `zenity` (for optional Cinnamon Connect integration when the daemon is active)
   - `cinnamon-screenshot` (for the footer Screenshot button)
@@ -71,6 +71,24 @@ Then:
 1. Open **System Settings → Applets → Manage**, search for **Fluent Tray & Controls**, and add it to your panel.
 2. *(Recommended)* Remove the built-in **XApp Status**, **Network**, **Sound**, **Power Manager**, **Printers**, and **Removable Drives** applets from your panel so icons aren't duplicated.
 3. Reload Cinnamon on X11 if needed (`Alt+F2` → `r` → `Enter`).
+
+### Build for Fedora / COPR (RPM & SRPM)
+
+The repository includes [cinnamon-applet-fluent-tray-and-controls.spec](cinnamon-applet-fluent-tray-and-controls.spec) and [.copr/Makefile](.copr/Makefile) for direct Fedora COPR `make_srpm` builds:
+
+1. In [Fedora COPR](https://copr.fedorainfracloud.org/), create a project and enable your target Fedora chroots.
+2. Add a new package with **SCM**:
+   - **Clone URL**: `https://github.com/tylerlmelton/fluent-tray-and-controls.git`
+   - **Build SRPM with**: `make_srpm`
+3. Trigger a build (or enable the GitHub webhook for automatic rebuilds on push).
+
+To build an SRPM or local `.noarch.rpm` on Fedora:
+
+```bash
+./scripts/build-rpm.sh          # builds dist/rpm/cinnamon-applet-fluent-tray-and-controls-*.src.rpm
+./scripts/build-rpm.sh --rpm    # also builds dist/rpm/noarch/cinnamon-applet-fluent-tray-and-controls-*.noarch.rpm
+./scripts/build-rpm.sh --copr <copr-user>/<copr-project>
+```
 
 ## Debugging
 

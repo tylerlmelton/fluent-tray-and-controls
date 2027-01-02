@@ -14,6 +14,7 @@ Architecture: all
 Depends:
  ${misc:Depends},
  cinnamon (>= 6.0),
+ ddcutil,
  gir1.2-cinnamondesktop-3.0,
  gir1.2-cvc-1.0,
  gir1.2-nm-1.0,
@@ -24,7 +25,6 @@ Recommends:
  power-profiles-daemon,
  system-config-printer,
 Suggests:
- ddcutil,
  zenity,
 Description: Windows 11 Fluent Quick Settings and collapsible system tray for Cinnamon
  Fluent Tray & Controls is a unified Windows 11 Fluent-styled Quick Settings

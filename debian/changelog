@@ -1,3 +1,11 @@
+cinnamon-applet-fluent-tray-and-controls (1.3.0) noble; urgency=medium
+
+  * Add Fedora COPR RPM packaging (cinnamon-applet-fluent-tray-and-controls.spec,
+    .copr/Makefile, scripts/build-rpm.sh).
+  * Require ddcutil as a runtime dependency on Fedora, Debian, and Ubuntu.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Sat, 02 Jan 2027 08:25:00 -0600
+
 cinnamon-applet-fluent-tray-and-controls (1.2.1) noble; urgency=medium
 
   * Release v1.2.1 to publish a fresh Launchpad PPA source revision.
